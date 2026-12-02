@@ -84,15 +84,15 @@ export default function Navbar() {
               <span>{settings.phone_number || '+94 76 685 1230'}</span>
             </a>
             <a
-              href={`mailto:${settings.email || 'hello@chandrafurniture.com'}`}
+              href={`mailto:${settings.email || 'chandrafurniture55@gmail.com'}`}
               className="flex items-center gap-1.5 hover:text-white transition-colors"
             >
               <Mail className="w-3.5 h-3.5 text-wood-400" />
-              <span>{settings.email || 'hello@chandrafurniture.com'}</span>
+              <span>{settings.email || 'chandrafurniture55@gmail.com'}</span>
             </a>
             <div className="hidden lg:flex items-center gap-1.5 text-cream-300/70">
               <MapPin className="w-3.5 h-3.5 text-wood-400" />
-              <span className="truncate max-w-xs">{settings.address || 'Deniyaya Road, Akuressa'}</span>
+              <span className="truncate max-w-xs">{settings.address || 'NO.89, Deniyaya Road, Akuressa'}</span>
             </div>
           </div>
 
@@ -116,11 +116,10 @@ export default function Navbar() {
 
       {/* 2. MAIN NAVIGATION BAR */}
       <nav
-        className={`w-full transition-all duration-300 ${
-          isScrolled
-            ? 'bg-cream-50/95 backdrop-blur-md shadow-md py-3.5 border-b border-wood-200/50'
-            : 'bg-cream-50 py-5 border-b border-wood-200/40'
-        }`}
+        className={`w-full transition-all duration-300 ${isScrolled
+          ? 'bg-cream-50/95 backdrop-blur-md shadow-md py-3.5 border-b border-wood-200/50'
+          : 'bg-cream-50 py-5 border-b border-wood-200/40'
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Mobile Menu Button */}
@@ -150,8 +149,7 @@ export default function Navbar() {
             <NavLink
               to="/"
               className={({ isActive }) =>
-                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${
-                  isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
+                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
                 }`
               }
             >
@@ -166,9 +164,8 @@ export default function Navbar() {
             >
               <button
                 onClick={() => setMegaMenuOpen(!megaMenuOpen)}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${
-                  megaMenuOpen ? 'text-wood-700 bg-wood-100/60' : 'text-charcoal-800 hover:text-wood-700'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${megaMenuOpen ? 'text-wood-700 bg-wood-100/60' : 'text-charcoal-800 hover:text-wood-700'
+                  }`}
               >
                 <span>Shop by Category</span>
                 <ChevronDown
@@ -237,10 +234,9 @@ export default function Navbar() {
             <NavLink
               to="/bedroom-builder"
               className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide rounded-lg transition-all ${
-                  isActive
-                    ? 'bg-wood-700 text-white shadow-sm'
-                    : 'text-terracotta-600 hover:bg-terracotta-50 hover:text-terracotta-700'
+                `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide rounded-lg transition-all ${isActive
+                  ? 'bg-wood-700 text-white shadow-sm'
+                  : 'text-terracotta-600 hover:bg-terracotta-50 hover:text-terracotta-700'
                 }`
               }
             >
@@ -252,8 +248,7 @@ export default function Navbar() {
             <NavLink
               to="/offers"
               className={({ isActive }) =>
-                `flex items-center gap-1 px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${
-                  isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
+                `flex items-center gap-1 px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
                 }`
               }
             >
@@ -265,8 +260,7 @@ export default function Navbar() {
             <NavLink
               to="/about"
               className={({ isActive }) =>
-                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${
-                  isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
+                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
                 }`
               }
             >
@@ -277,8 +271,7 @@ export default function Navbar() {
             <NavLink
               to="/contact"
               className={({ isActive }) =>
-                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${
-                  isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
+                `px-3 py-2 text-sm font-medium tracking-wide rounded-lg transition-colors ${isActive ? 'text-wood-700 bg-wood-100/60 font-semibold' : 'text-charcoal-800 hover:text-wood-700'
                 }`
               }
             >

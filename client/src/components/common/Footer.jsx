@@ -32,7 +32,7 @@ export default function Footer() {
             <div>
               <h4 className="font-serif text-base font-semibold text-white">10-Year Timber Warranty</h4>
               <p className="text-xs text-cream-300/70 mt-0.5">
-                Guaranteed seasoned kiln-dried Sri Lankan teak, mahogany, and white oak.
+                Guaranteed seasoned kiln-dried Sri Lankan teak, nadun, burutha.
               </p>
             </div>
           </div>

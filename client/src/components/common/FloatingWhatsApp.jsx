@@ -5,7 +5,7 @@ import { useSettings } from '../../context/SettingsContext';
 export default function FloatingWhatsApp() {
   const { settings } = useSettings();
 
-  const phone = settings.whatsapp_number ? settings.whatsapp_number.replace(/[^0-9+]/g, '') : '+94771234567';
+  const phone = settings.whatsapp_number ? settings.whatsapp_number.replace(/[^0-9+]/g, '') : '+94766851230';
   const greeting = encodeURIComponent(
     settings.whatsapp_greeting || 'Hello Chandra Furniture! I would like to enquire about your showroom collection.'
   );
