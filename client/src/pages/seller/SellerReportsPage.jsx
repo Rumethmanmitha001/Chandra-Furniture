@@ -22,10 +22,13 @@ import {
   Cell,
 } from 'recharts';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 const PIE_COLORS = ['#A47D5C', '#28543B', '#C85A32', '#C49F53', '#69472D', '#322013'];
 
 export default function SellerReportsPage() {
+  const { settings } = useSettings();
   const [timeframe, setTimeframe] = useState('month');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -167,7 +170,7 @@ export default function SellerReportsPage() {
         <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft">
           <span className="text-xs text-charcoal-500 font-medium">Gross Showroom Revenue</span>
           <div className="font-serif text-3xl font-bold text-charcoal-950 mt-1">
-            ${data.totalRevenue?.toLocaleString()}
+            {formatCurrency(data.totalRevenue, settings.currency_symbol)}
           </div>
           <span className="text-[11px] text-charcoal-500 mt-3 block">
             {data.totalOrders} completed transactions
@@ -178,7 +181,7 @@ export default function SellerReportsPage() {
         <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft">
           <span className="text-xs text-charcoal-500 font-medium">Cost of Goods Sold (COGS)</span>
           <div className="font-serif text-3xl font-bold text-charcoal-700 mt-1">
-            ${data.totalCOGS?.toLocaleString()}
+            {formatCurrency(data.totalCOGS, settings.currency_symbol)}
           </div>
           <span className="text-[11px] text-charcoal-500 mt-3 block">
             Raw timber & upholstery production cost
@@ -189,7 +192,7 @@ export default function SellerReportsPage() {
         <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft">
           <span className="text-xs text-charcoal-500 font-medium">Gross Profit (Margin %)</span>
           <div className="font-serif text-3xl font-bold text-emerald-700 mt-1">
-            ${data.grossProfit?.toLocaleString()}
+            {formatCurrency(data.grossProfit, settings.currency_symbol)}
           </div>
           <span className="text-[11px] text-emerald-800 font-semibold mt-3 block">
             {data.grossMarginPercent}% Gross Margin
@@ -200,7 +203,7 @@ export default function SellerReportsPage() {
         <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft">
           <span className="text-xs text-charcoal-500 font-medium">Estimated Net Profit</span>
           <div className="font-serif text-3xl font-bold text-wood-800 mt-1">
-            ${data.netProfit?.toLocaleString()}
+            {formatCurrency(data.netProfit, settings.currency_symbol)}
           </div>
           <span className="text-[11px] text-charcoal-500 mt-3 block">
             After ~15% showroom operational expenses
@@ -215,7 +218,7 @@ export default function SellerReportsPage() {
             Warehouse & Floor Valuation
           </span>
           <div className="font-serif text-3xl font-bold text-white mt-1">
-            ${data.inventory?.totalStockValuationRetail?.toLocaleString()}
+            {formatCurrency(data.inventory?.totalStockValuationRetail, settings.currency_symbol)}
           </div>
           <span className="text-xs text-cream-300/70 mt-1 block">
             Total Showroom Retail Asset Value
@@ -227,7 +230,7 @@ export default function SellerReportsPage() {
             Inventory Acquisition Cost
           </span>
           <div className="font-serif text-3xl font-bold text-cream-200 mt-1">
-            ${data.inventory?.totalStockValuationCost?.toLocaleString()}
+            {formatCurrency(data.inventory?.totalStockValuationCost, settings.currency_symbol)}
           </div>
           <span className="text-xs text-cream-300/70 mt-1 block">
             Total Timber & Material Capital Invested
@@ -259,9 +262,12 @@ export default function SellerReportsPage() {
               <BarChart data={categoryChartData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F0EADF" />
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#6B7280' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#6B7280' }} tickFormatter={(v) => `$${v}`} />
+                <YAxis
+                  tick={{ fontSize: 10, fill: '#6B7280' }}
+                  tickFormatter={(v) => formatCurrency(v, settings.currency_symbol)}
+                />
                 <Tooltip
-                  formatter={(val) => [`$${val.toLocaleString()}`, 'Revenue']}
+                  formatter={(val) => [formatCurrency(val, settings.currency_symbol), 'Revenue']}
                   contentStyle={{
                     backgroundColor: '#1A1816',
                     color: '#fff',
@@ -297,7 +303,7 @@ export default function SellerReportsPage() {
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(val) => [`$${val.toLocaleString()}`, 'Amount']}
+                  formatter={(val) => [formatCurrency(val, settings.currency_symbol), 'Amount']}
                   contentStyle={{
                     backgroundColor: '#1A1816',
                     color: '#fff',
@@ -331,10 +337,10 @@ export default function SellerReportsPage() {
                 </div>
                 <div className="text-right">
                   <span className="font-serif font-bold text-wood-800 block">
-                    ${p.revenue?.toLocaleString()}
+                    {formatCurrency(p.revenue, settings.currency_symbol)}
                   </span>
                   <span className="text-[10px] text-emerald-700 font-medium">
-                    Profit: ${p.profit?.toLocaleString()}
+                    Profit: {formatCurrency(p.profit, settings.currency_symbol)}
                   </span>
                 </div>
               </div>
@@ -360,10 +366,10 @@ export default function SellerReportsPage() {
                 </div>
                 <div className="text-right">
                   <span className="font-serif font-bold text-charcoal-700 block">
-                    ${p.revenue?.toLocaleString()}
+                    {formatCurrency(p.revenue, settings.currency_symbol)}
                   </span>
                   <span className="text-[10px] text-wood-600">
-                    Profit: ${p.profit?.toLocaleString()}
+                    Profit: {formatCurrency(p.profit, settings.currency_symbol)}
                   </span>
                 </div>
               </div>

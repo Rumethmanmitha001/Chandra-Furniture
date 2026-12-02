@@ -18,6 +18,7 @@ import {
 import { apiRequest } from '../../utils/api';
 import { useWishlist } from '../../context/WishlistContext';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl, formatCurrency, formatDiscountLabel } from '../../utils/formatters';
 import ImageGalleryZoom from '../../components/product/ImageGalleryZoom';
 import ProductCard from '../../components/product/ProductCard';
 
@@ -95,10 +96,13 @@ export default function ProductDetailPage() {
 
   // WhatsApp pre-filled enquiry URL
   const currentUrl = window.location.href;
-  const whatsappMsg = encodeURIComponent(
-    `Hello Chandra Furniture! I am interested in ordering/inquiring about: "${product.name}" (Price: $${product.finalPrice || product.price}). Product Link: ${currentUrl}`
+  const whatsappUrl = buildWhatsAppUrl(
+    settings.whatsapp_number,
+    `Hello Chandra Furniture! I am interested in ordering/inquiring about: "${product.name}" (Price: ${formatCurrency(
+      product.finalPrice || product.price,
+      settings.currency_symbol
+    )}). Product Link: ${currentUrl}`
   );
-  const whatsappUrl = `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${whatsappMsg}`;
 
   return (
     <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
@@ -140,8 +144,7 @@ export default function ProductDetailPage() {
             {product.hasDiscount && product.discountDetails && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-terracotta-500 text-white shadow-sm">
                 <Sparkles className="w-3.5 h-3.5" />
-                {product.discountDetails.value}
-                {product.discountDetails.type === 'PERCENTAGE' ? '%' : '$'} OFF Special
+                {formatDiscountLabel(product.discountDetails.value, product.discountDetails.type, settings.currency_symbol)} Special
               </span>
             )}
           </div>
@@ -176,18 +179,18 @@ export default function ProductDetailPage() {
             {product.hasDiscount ? (
               <>
                 <span className="font-serif text-3xl sm:text-4xl font-bold text-wood-700">
-                  ${product.finalPrice?.toLocaleString()}
+                  {formatCurrency(product.finalPrice, settings.currency_symbol)}
                 </span>
                 <span className="text-base text-charcoal-400 line-through">
-                  ${product.price?.toLocaleString()}
+                  {formatCurrency(product.price, settings.currency_symbol)}
                 </span>
                 <span className="text-xs font-semibold text-terracotta-600">
-                  Save ${(product.price - product.finalPrice)?.toLocaleString()}
+                  Save {formatCurrency(product.price - product.finalPrice, settings.currency_symbol)}
                 </span>
               </>
             ) : (
               <span className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-950">
-                ${product.price?.toLocaleString()}
+                {formatCurrency(product.price, settings.currency_symbol)}
               </span>
             )}
           </div>

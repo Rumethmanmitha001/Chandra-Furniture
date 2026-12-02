@@ -15,8 +15,13 @@ if (process.env.SMTP_HOST && process.env.SMTP_USER) {
   });
 }
 
+/**
+ * Send OTP via SMTP Email, Twilio SMS, or Notify.lk SMS when configured.
+ * Falls back to console logging in local development when no gateway is configured.
+ */
 export async function sendOtpNotification(identifier, otp) {
   const isEmail = identifier.includes('@');
+  const messageText = `Your Chandra Furniture Seller Admin verification code is ${otp}. Valid for 5 minutes.`;
 
   if (isEmail && transporter) {
     try {
@@ -36,13 +41,71 @@ export async function sendOtpNotification(identifier, otp) {
         `,
       });
       console.log(`✉️ OTP email successfully sent to ${identifier}`);
+      return { channel: 'email', delivered: true };
     } catch (err) {
       console.warn(`⚠️ Failed to send OTP email via SMTP, logged to terminal:`, err.message);
+      return { channel: 'dev-console', delivered: false };
     }
-  } else {
-    // If running in development or without SMTP, output clearly to terminal
-    console.log(`ℹ️ [Development OTP Broadcast] Code for ${identifier}: ${otp}`);
   }
+
+  // Phone SMS via Twilio REST API
+  if (!isEmail && process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER) {
+    try {
+      const sid = process.env.TWILIO_ACCOUNT_SID;
+      const auth = Buffer.from(`${sid}:${process.env.TWILIO_AUTH_TOKEN}`).toString('base64');
+      const body = new URLSearchParams({
+        To: identifier,
+        From: process.env.TWILIO_PHONE_NUMBER,
+        Body: messageText,
+      });
+      const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body,
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Twilio ${res.status}: ${errText}`);
+      }
+      console.log(`📱 OTP SMS successfully sent via Twilio to ${identifier}`);
+      return { channel: 'sms-twilio', delivered: true };
+    } catch (err) {
+      console.warn(`⚠️ Failed to send OTP SMS via Twilio:`, err.message);
+      return { channel: 'dev-console', delivered: false };
+    }
+  }
+
+  // Phone SMS via Notify.lk (Sri Lanka SMS gateway)
+  if (!isEmail && process.env.NOTIFY_LK_USER_ID && process.env.NOTIFY_LK_API_KEY) {
+    try {
+      const toDigits = identifier.replace(/\D/g, '');
+      const params = new URLSearchParams({
+        user_id: process.env.NOTIFY_LK_USER_ID,
+        api_key: process.env.NOTIFY_LK_API_KEY,
+        sender_id: process.env.NOTIFY_LK_SENDER_ID || 'NotifyDEMO',
+        to: toDigits,
+        message: messageText,
+      });
+      const res = await fetch(`https://app.notify.lk/api/v1/send?${params.toString()}`, {
+        method: 'POST',
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Notify.lk ${res.status}: ${errText}`);
+      }
+      console.log(`📱 OTP SMS successfully sent via Notify.lk to ${identifier}`);
+      return { channel: 'sms-notifylk', delivered: true };
+    } catch (err) {
+      console.warn(`⚠️ Failed to send OTP SMS via Notify.lk:`, err.message);
+      return { channel: 'dev-console', delivered: false };
+    }
+  }
+
+  console.log(`ℹ️ [Development OTP Broadcast] Code for ${identifier}: ${otp}`);
+  return { channel: 'dev-console', delivered: false };
 }
 
 export async function sendEnquiryNotificationToSeller(enquiry, product) {

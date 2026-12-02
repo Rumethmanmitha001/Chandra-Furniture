@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Tag, Clock } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatDiscountLabel } from '../../utils/formatters';
 import ProductCard from '../../components/product/ProductCard';
 import { ProductCardSkeleton } from '../../components/common/SkeletonLoader';
 
 export default function OffersPage() {
+  const { settings } = useSettings();
   const [discounts, setDiscounts] = useState([]);
   const [discountedProducts, setDiscountedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,8 +67,7 @@ export default function OffersPage() {
 
               <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
                 <div className="text-3xl font-serif font-bold text-brass-300">
-                  {d.value}
-                  {d.discountType === 'PERCENTAGE' ? '%' : '$'} OFF
+                  {formatDiscountLabel(d.value, d.discountType, settings.currency_symbol)}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-cream-300/60">
                   <Clock className="w-3.5 h-3.5" />

@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Sparkles, ArrowRight, Tag } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatDiscountLabel } from '../../utils/formatters';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const SESSION_KEY = 'chandra_discount_modal_dismissed';
 
 export default function DiscountModal() {
+  const { settings } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [activeDiscount, setActiveDiscount] = useState(null);
 
@@ -96,8 +99,7 @@ export default function DiscountModal() {
             <div className="p-6">
               <div className="flex items-baseline gap-2 mb-3">
                 <span className="text-4xl font-serif font-bold text-wood-700">
-                  {activeDiscount.value}
-                  {activeDiscount.discountType === 'PERCENTAGE' ? '%' : '$'} OFF
+                  {formatDiscountLabel(activeDiscount.value, activeDiscount.discountType, settings.currency_symbol)}
                 </span>
                 <span className="text-sm font-medium text-wood-600 uppercase tracking-wider">
                   Storewide Special

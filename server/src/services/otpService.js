@@ -4,15 +4,35 @@ import prisma from '../config/prisma.js';
 import { APP_CONFIG } from '../config/constants.js';
 import { sendOtpNotification } from './notificationService.js';
 
+/**
+ * Normalize an email or Sri Lankan / international phone number into canonical form.
+ * Examples: "0766851230" or "+94 76 685 1230" -> "+94766851230".
+ */
+function normalizeIdentifier(raw) {
+  const trimmed = raw.trim();
+  if (trimmed.includes('@')) {
+    return trimmed.toLowerCase();
+  }
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '');
+  if (/^0\d{9}$/.test(digits)) {
+    return `+94${digits.slice(1)}`;
+  }
+  if (/^94\d{9}$/.test(digits)) {
+    return `+${digits}`;
+  }
+  return hasPlus ? `+${digits}` : digits;
+}
+
 export async function generateAndSendOtp(identifier, ipAddress, userAgent) {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
+  const normalizedIdentifier = normalizeIdentifier(identifier);
 
   // 1. Verify whitelisted seller
   const whitelistedEmail = (process.env.SELLER_WHITELISTED_EMAIL || 'seller@chandrafurniture.com').toLowerCase();
-  const whitelistedPhone = process.env.SELLER_WHITELISTED_PHONE || '+94771234567';
+  const whitelistedPhone = normalizeIdentifier(process.env.SELLER_WHITELISTED_PHONE || '+94766851230');
 
   const isEmailMatch = normalizedIdentifier === whitelistedEmail;
-  const isPhoneMatch = normalizedIdentifier.replace(/\s+/g, '') === whitelistedPhone.replace(/\s+/g, '');
+  const isPhoneMatch = normalizedIdentifier === whitelistedPhone;
 
   if (!isEmailMatch && !isPhoneMatch) {
     // Log unauthorized attempt
@@ -79,7 +99,7 @@ export async function generateAndSendOtp(identifier, ipAddress, userAgent) {
   });
 
   // 6. Deliver OTP via Notification Service (Email / SMS / Console for local development)
-  await sendOtpNotification(normalizedIdentifier, rawOtp);
+  const delivery = await sendOtpNotification(normalizedIdentifier, rawOtp);
 
   console.log(`\n==================================================`);
   console.log(`🔐 [SELLER OTP AUTH]`);
@@ -87,16 +107,22 @@ export async function generateAndSendOtp(identifier, ipAddress, userAgent) {
   console.log(`OTP Code: ${rawOtp} (Valid for ${APP_CONFIG.OTP_EXPIRY_MINUTES} mins)`);
   console.log(`==================================================\n`);
 
+  const deliveryNote = delivery.delivered
+    ? `A 6-digit one-time code has been sent via ${delivery.channel} to ${normalizedIdentifier}.`
+    : `Development OTP generated for ${normalizedIdentifier} (configure SMS/SMTP keys in server/.env for live delivery).`;
+
   return {
     success: true,
-    message: `A 6-digit one-time code has been sent to ${normalizedIdentifier}. Expires in ${APP_CONFIG.OTP_EXPIRY_MINUTES} minutes.`,
-    // In dev mode, return preview OTP for instant seamless local testing
+    message: `${deliveryNote} Expires in ${APP_CONFIG.OTP_EXPIRY_MINUTES} minutes.`,
+    deliveryChannel: delivery.channel,
+    deliveredLive: delivery.delivered,
+    // In dev mode, return preview OTP when live delivery is not configured (or for local testing)
     ...(process.env.NODE_ENV === 'development' && { devOtp: rawOtp }),
   };
 }
 
 export async function verifyOtp(identifier, inputOtp, ipAddress, userAgent) {
-  const normalizedIdentifier = identifier.trim().toLowerCase();
+  const normalizedIdentifier = normalizeIdentifier(identifier);
 
   // Find latest active OTP record
   const otpRecord = await prisma.otpRecord.findFirst({

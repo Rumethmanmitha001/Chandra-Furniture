@@ -12,13 +12,15 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl } from '../../utils/formatters';
 
 export default function Footer() {
   const { settings } = useSettings();
 
-  const whatsappLink = `https://wa.me/${(settings.whatsapp_number || '+94766851230').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+  const whatsappLink = buildWhatsAppUrl(
+    settings.whatsapp_number,
     settings.whatsapp_greeting || 'Hello Chandra Furniture! I would like more information.'
-  )}`;
+  );
 
   return (
     <footer className="bg-charcoal-950 text-cream-200 border-t border-white/5">
@@ -30,7 +32,9 @@ export default function Footer() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-serif text-base font-semibold text-white">10-Year Timber Warranty</h4>
+              <h4 className="font-serif text-base font-semibold text-white">
+                {settings.warranty_years || '10'}-Year Timber Warranty
+              </h4>
               <p className="text-xs text-cream-300/70 mt-0.5">
                 Guaranteed seasoned kiln-dried Sri Lankan teak, nadun, burutha.
               </p>
@@ -172,19 +176,40 @@ export default function Footer() {
             <ul className="space-y-2.5 text-xs text-cream-300/70">
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-wood-400 flex-shrink-0 mt-0.5" />
-                <span>{settings.address || 'No. 89, Deniyaya Road, Akuressa, Sri Lanka'}</span>
+                <span>{settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Phone className="w-4 h-4 text-wood-400 flex-shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <a
+                    href={`tel:${(settings.phone_number || '+94 71 518 1850').replace(/\s+/g, '')}`}
+                    className="hover:text-white block"
+                  >
+                    {settings.phone_number || '+94 71 518 1850'}
+                  </a>
+                  {settings.phone_secondary && (
+                    <a
+                      href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}
+                      className="hover:text-white block text-[11px] text-cream-300/70"
+                    >
+                      {settings.phone_secondary}
+                    </a>
+                  )}
+                </div>
               </li>
               <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-wood-400 flex-shrink-0" />
-                <a href={`tel:${settings.phone_number}`} className="hover:text-white">
-                  {settings.phone_number || '+94 76 685 1230'}
+                <Mail className="w-4 h-4 text-wood-400 flex-shrink-0" />
+                <a
+                  href={`mailto:${settings.email || 'chandrafurniture55@gmail.com'}`}
+                  className="hover:text-white truncate"
+                >
+                  {settings.email || 'chandrafurniture55@gmail.com'}
                 </a>
               </li>
               <li className="flex items-start gap-2">
                 <Clock className="w-4 h-4 text-wood-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p>{settings.opening_hours || 'Mon - Sun : 8:00 AM - 6.00 PM'}</p>
-                  <p className="text-[11px] text-cream-400/50 mt-0.5">Saturday: 9:00 AM - 2:00 PM</p>
+                  <p>{settings.opening_hours || 'Monday - Saturday: 8:00 AM - 6:00 PM | Sunday: 9:00 AM - 5:00 PM'}</p>
                 </div>
               </li>
             </ul>

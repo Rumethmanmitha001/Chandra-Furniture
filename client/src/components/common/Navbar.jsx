@@ -15,6 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl } from '../../utils/formatters';
 import { useWishlist } from '../../context/WishlistContext';
 import { apiRequest } from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -65,9 +66,10 @@ export default function Navbar() {
     }
   };
 
-  const whatsappLink = `https://wa.me/${(settings.whatsapp_number || '+94766851230').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+  const whatsappLink = buildWhatsAppUrl(
+    settings.whatsapp_number,
     settings.whatsapp_greeting || 'Hello Chandra Furniture! I am browsing your showroom collection.'
-  )}`;
+  );
 
   return (
     <header className="sticky top-0 z-40 w-full transition-all duration-300">
@@ -77,11 +79,11 @@ export default function Navbar() {
           {/* Showroom Details */}
           <div className="hidden sm:flex items-center gap-6">
             <a
-              href={`tel:${settings.phone_number || '+94766851230'}`}
+              href={`tel:${(settings.phone_number || '+94 71 518 1850').replace(/\s+/g, '')}`}
               className="flex items-center gap-1.5 hover:text-white transition-colors"
             >
               <Phone className="w-3.5 h-3.5 text-wood-400" />
-              <span>{settings.phone_number || '+94 76 685 1230'}</span>
+              <span>{settings.phone_number || '+94 71 518 1850'}</span>
             </a>
             <a
               href={`mailto:${settings.email || 'chandrafurniture55@gmail.com'}`}
@@ -92,14 +94,16 @@ export default function Navbar() {
             </a>
             <div className="hidden lg:flex items-center gap-1.5 text-cream-300/70">
               <MapPin className="w-3.5 h-3.5 text-wood-400" />
-              <span className="truncate max-w-xs">{settings.address || 'NO.89, Deniyaya Road, Akuressa'}</span>
+              <span className="truncate max-w-xs">
+                {settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'}
+              </span>
             </div>
           </div>
 
           {/* Quick Notice & WhatsApp */}
           <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4">
             <span className="text-brass-400 font-medium tracking-wide flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> 10-Year Showroom Woodcraft Guarantee
+              <Sparkles className="w-3 h-3" /> {settings.warranty_years || '10'}-Year Showroom Woodcraft Guarantee
             </span>
             <a
               href={whatsappLink}

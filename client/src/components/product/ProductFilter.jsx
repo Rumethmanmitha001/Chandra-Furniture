@@ -1,5 +1,7 @@
 import React from 'react';
 import { Filter, RotateCcw } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function ProductFilter({
   categories = [],
@@ -15,6 +17,7 @@ export default function ProductFilter({
   onRoomSizeChange,
   onResetFilters,
 }) {
+  const { settings } = useSettings();
   const materialsList = ['All', 'Teak', 'Oak', 'Leather', 'Bouclé', 'Velvet', 'Mahogany', 'Marble', 'Latex'];
   const stylesList = ['All', 'Modern', 'Classic', 'Minimalist', 'Rustic'];
   const roomSizesList = ['All', 'Small', 'Medium', 'Large'];
@@ -78,7 +81,7 @@ export default function ProductFilter({
             Max Budget
           </label>
           <span className="text-xs font-serif font-bold text-wood-700">
-            ${priceRange}
+            {formatCurrency(priceRange, settings.currency_symbol)}
           </span>
         </div>
         <input
@@ -91,8 +94,8 @@ export default function ProductFilter({
           className="w-full accent-wood-600 cursor-pointer"
         />
         <div className="flex justify-between text-[11px] text-charcoal-500 font-mono">
-          <span>$100</span>
-          <span>$3,500+</span>
+          <span>{formatCurrency(100, settings.currency_symbol)}</span>
+          <span>{formatCurrency(3500, settings.currency_symbol)}+</span>
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Trash2, MessageCircle, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl, formatCurrency } from '../../utils/formatters';
 
 export default function WishlistPage() {
   const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
@@ -12,18 +13,23 @@ export default function WishlistPage() {
 
   const getWhatsAppLink = (product) => {
     const url = `${window.location.origin}/product/${product.slug || product.id}`;
-    const msg = encodeURIComponent(
+    return buildWhatsAppUrl(
+      settings.whatsapp_number,
       `Hello Chandra Furniture! I have saved "${product.name}" in my wishlist and would like to confirm availability and delivery to my location. Link: ${url}`
     );
-    return `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${msg}`;
   };
 
   const getFullWishlistWhatsApp = () => {
-    const itemsText = wishlist.map((i) => `• ${i.name} ($${i.finalPrice || i.price})`).join('%0A');
-    const msg = encodeURIComponent(
-      `Hello Chandra Furniture! I have curated a wishlist of ${wishlist.length} pieces (Total: $${totalValue}):%0A%0A${itemsText}%0A%0APlease let me know package pricing and showroom viewing availability!`
+    const itemsText = wishlist
+      .map((i) => `• ${i.name} (${formatCurrency(i.finalPrice || i.price, settings.currency_symbol)})`)
+      .join('\n');
+    return buildWhatsAppUrl(
+      settings.whatsapp_number,
+      `Hello Chandra Furniture! I have curated a wishlist of ${wishlist.length} pieces (Total: ${formatCurrency(
+        totalValue,
+        settings.currency_symbol
+      )}):\n\n${itemsText}\n\nPlease let me know package pricing and showroom viewing availability!`
     );
-    return `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${msg}`;
   };
 
   return (
@@ -134,7 +140,7 @@ export default function WishlistPage() {
 
                   <div className="pt-4 border-t border-wood-100 flex items-center justify-between gap-3">
                     <span className="font-serif text-xl font-bold text-wood-700">
-                      ${(item.finalPrice || item.price)?.toLocaleString()}
+                      {formatCurrency(item.finalPrice || item.price, settings.currency_symbol)}
                     </span>
 
                     <div className="flex items-center gap-2">

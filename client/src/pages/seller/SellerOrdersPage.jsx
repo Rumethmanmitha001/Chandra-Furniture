@@ -12,8 +12,11 @@ import {
   User,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function SellerOrdersPage() {
+  const { settings } = useSettings();
   const [orders, setOrders] = useState([]);
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -237,11 +240,11 @@ export default function SellerOrdersPage() {
 
                   <td className="py-4 px-4">
                     <span className="font-serif font-bold text-sm text-charcoal-950 block">
-                      ${o.totalAmount?.toLocaleString()}
+                      {formatCurrency(o.totalAmount, settings.currency_symbol)}
                     </span>
                     {o.amountPending > 0 && (
                       <span className="text-[10px] text-amber-600 font-semibold block">
-                        Pending: ${o.amountPending}
+                        Pending: {formatCurrency(o.amountPending, settings.currency_symbol)}
                       </span>
                     )}
                   </td>
@@ -362,7 +365,7 @@ export default function SellerOrdersPage() {
                   <option value="">Choose piece to add to order...</option>
                   {inventory.map((p) => (
                     <option key={p.id} value={p.id} disabled={p.stockQuantity <= 0}>
-                      {p.name} — ${p.price} (In Stock: {p.stockQuantity})
+                      {p.name} — {formatCurrency(p.price, settings.currency_symbol)} (In Stock: {p.stockQuantity})
                     </option>
                   ))}
                 </select>
@@ -389,7 +392,7 @@ export default function SellerOrdersPage() {
                               <td className="p-3 font-semibold text-charcoal-900">
                                 {prod?.name}
                               </td>
-                              <td className="p-3 font-mono">${unitPrice}</td>
+                              <td className="p-3 font-mono">{formatCurrency(unitPrice, settings.currency_symbol)}</td>
                               <td className="p-3">
                                 <input
                                   type="number"
@@ -410,7 +413,7 @@ export default function SellerOrdersPage() {
                                 />
                               </td>
                               <td className="p-3 font-serif font-bold text-wood-800">
-                                ${(unitPrice * item.quantity).toLocaleString()}
+                                {formatCurrency(unitPrice * item.quantity, settings.currency_symbol)}
                               </td>
                               <td className="p-3 text-right">
                                 <button
@@ -464,18 +467,18 @@ export default function SellerOrdersPage() {
 
                 <div>
                   <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Amount Paid Today ($)
+                    Amount Paid Today ({settings.currency_symbol || 'Rs.'})
                   </label>
                   <input
                     type="number"
                     step="0.01"
-                    placeholder={`Total: $${orderTotal}`}
+                    placeholder={`Total: ${formatCurrency(orderTotal, settings.currency_symbol)}`}
                     value={amountPaid}
                     onChange={(e) => setAmountPaid(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-bold font-serif"
                   />
                   <span className="text-[10px] text-charcoal-500 block mt-0.5">
-                    Leave blank to mark as full settlement (${orderTotal})
+                    Leave blank to mark as full settlement ({formatCurrency(orderTotal, settings.currency_symbol)})
                   </span>
                 </div>
               </div>
@@ -485,7 +488,7 @@ export default function SellerOrdersPage() {
                 <div>
                   <span className="text-xs text-charcoal-500 block">Total Transaction Amount</span>
                   <span className="font-serif text-2xl font-bold text-charcoal-950">
-                    ${orderTotal.toLocaleString()}
+                    {formatCurrency(orderTotal, settings.currency_symbol)}
                   </span>
                 </div>
 

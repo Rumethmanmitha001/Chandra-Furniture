@@ -5,8 +5,11 @@ import ProductCard from '../../components/product/ProductCard';
 import ProductFilter from '../../components/product/ProductFilter';
 import { ProductCardSkeleton } from '../../components/common/SkeletonLoader';
 import { SlidersHorizontal, ArrowUpDown, X, Search } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function ShopPage() {
+  const { settings } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState([]);
@@ -208,7 +211,7 @@ export default function ShopPage() {
           )}
           {priceRange < 3500 && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs bg-wood-100 text-wood-800 font-medium">
-              Max: ${priceRange}
+              Max: {formatCurrency(priceRange, settings.currency_symbol)}
               <button onClick={() => setPriceRange(3500)}>
                 <X className="w-3 h-3" />
               </button>

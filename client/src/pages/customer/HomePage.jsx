@@ -4,7 +4,6 @@ import CategoryGrid from '../../components/customer/CategoryGrid';
 import BestSellersCarousel from '../../components/customer/BestSellersCarousel';
 import WhyChooseUs from '../../components/customer/WhyChooseUs';
 import TestimonialsSlider from '../../components/customer/TestimonialsSlider';
-import NewsletterSection from '../../components/customer/NewsletterSection';
 
 export default function HomePage() {
   return (
@@ -23,9 +22,6 @@ export default function HomePage() {
 
       {/* 5. Customer Testimonials */}
       <TestimonialsSlider />
-
-      {/* 6. Newsletter Sign-up */}
-      <NewsletterSection />
     </div>
   );
 }

@@ -1,16 +1,15 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl } from '../../utils/formatters';
 
 export default function FloatingWhatsApp() {
   const { settings } = useSettings();
 
-  const phone = settings.whatsapp_number ? settings.whatsapp_number.replace(/[^0-9+]/g, '') : '+94766851230';
-  const greeting = encodeURIComponent(
+  const whatsappUrl = buildWhatsAppUrl(
+    settings.whatsapp_number,
     settings.whatsapp_greeting || 'Hello Chandra Furniture! I would like to enquire about your showroom collection.'
   );
-
-  const whatsappUrl = `https://wa.me/${phone.replace('+', '')}?text=${greeting}`;
 
   return (
     <aside aria-label="WhatsApp live chat support" className="fixed bottom-6 right-6 z-50 flex items-center group">

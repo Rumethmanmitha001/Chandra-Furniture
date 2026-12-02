@@ -16,9 +16,10 @@ export default function SellerLoginPage() {
 
   // Step 1: Identifier input | Step 2: 6-digit OTP input
   const [step, setStep] = useState(1);
-  const [identifier, setIdentifier] = useState('seller@chandrafurniture.com');
+  const [identifier, setIdentifier] = useState('0766851230');
   const [otp, setOtp] = useState('');
   const [devOtpHint, setDevOtpHint] = useState(null);
+  const [deliveryInfo, setDeliveryInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [countdown, setCountdown] = useState(300); // 5 minutes
@@ -50,6 +51,11 @@ export default function SellerLoginPage() {
       if (res.success) {
         setStep(2);
         setCountdown(300);
+        setDeliveryInfo({
+          deliveredLive: Boolean(res.deliveredLive),
+          channel: res.deliveryChannel,
+          message: res.message,
+        });
         if (res.devOtp) {
           setDevOtpHint(res.devOtp);
           setOtp(res.devOtp); // Auto-fill in dev mode for 1-click login test
@@ -123,10 +129,11 @@ export default function SellerLoginPage() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-charcoal-950 border border-white/10 text-white placeholder-cream-300/40 text-sm focus:outline-none focus:ring-2 focus:ring-wood-500"
-                placeholder="seller@chandrafurniture.com"
+                placeholder="0766851230 or seller@chandrafurniture.com"
               />
               <span className="text-[10px] text-cream-400/50 block mt-1">
-                Demo whitelist: <code className="text-wood-400">seller@chandrafurniture.com</code>
+                Authorized: <code className="text-wood-400">0766851230</code> /{' '}
+                <code className="text-wood-400">seller@chandrafurniture.com</code>
               </span>
             </div>
 
@@ -146,13 +153,17 @@ export default function SellerLoginPage() {
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs space-y-1">
                 <div className="flex items-center gap-1.5 font-bold">
                   <CheckCircle className="w-3.5 h-3.5" />
-                  <span>Development OTP Delivered:</span>
+                  <span>
+                    {deliveryInfo?.deliveredLive ? 'OTP Dispatched & Dev Preview:' : 'Development OTP Delivered:'}
+                  </span>
                 </div>
                 <div className="text-lg font-mono tracking-widest font-bold text-white">
                   {devOtpHint}
                 </div>
                 <p className="text-[10px] text-emerald-400/80">
-                  (In production, this code is securely dispatched via Resend Email / Twilio SMS)
+                  {deliveryInfo?.deliveredLive
+                    ? `Sent live via ${deliveryInfo.channel} to ${identifier}.`
+                    : 'No SMS/SMTP gateway keys configured in server/.env — add Twilio or Notify.lk credentials for live SMS to your phone.'}
                 </p>
               </div>
             )}

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { apiRequest } from '../../utils/api';
+import { buildWhatsAppUrl } from '../../utils/formatters';
 
 export default function ContactPage() {
   const { settings } = useSettings();
@@ -51,17 +52,27 @@ export default function ContactPage() {
     }
   };
 
-  const mapUrl =
-    settings.map_embed_url ||
-    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.798511757646!2d79.85141977587637!3d6.914644393084865!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2596b6b7a5e8f%3A0x6b09a47c7c309855!2sColombo!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk';
+  const rawMapUrl = settings.map_embed_url || '';
+  const isEmbeddableMapUrl = rawMapUrl.includes('/maps/embed') || rawMapUrl.includes('output=embed');
+  const coords = (settings.map_lat_lng || '').replace(/\s+/g, '');
+  const addressQuery = `${settings.site_name || 'Chandra Furniture'}, ${
+    settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'
+  }`;
+  const mapUrl = isEmbeddableMapUrl
+    ? rawMapUrl
+    : coords
+      ? `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&ll=${encodeURIComponent(coords)}&z=16&output=embed`
+      : `https://maps.google.com/maps?q=${encodeURIComponent(addressQuery)}&z=16&output=embed`;
 
-  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    settings.address || 'Chandra Furniture Galle Road Colombo'
-  )}`;
+  const directionsUrl =
+    rawMapUrl && !isEmbeddableMapUrl
+      ? rawMapUrl
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords || addressQuery)}`;
 
-  const whatsappLink = `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+  const whatsappLink = buildWhatsAppUrl(
+    settings.whatsapp_number,
     'Hello Chandra Furniture! I would like to schedule a private showroom walkthrough.'
-  )}`;
+  );
 
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
@@ -201,7 +212,7 @@ export default function ContactPage() {
                 Showroom Flagship
               </span>
               <h3 className="font-serif text-2xl font-bold text-white mt-1">
-                Chandra Furniture Colombo
+                {settings.site_name || 'Chandra Furniture'} — Akuressa
               </h3>
             </div>
 
@@ -210,7 +221,7 @@ export default function ContactPage() {
                 <MapPin className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-white block mb-0.5">Physical Address</span>
-                  <span>{settings.address || 'No. 142, Galle Road, Colombo 03, Western Province, Sri Lanka'}</span>
+                  <span>{settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'}</span>
                 </div>
               </li>
 
@@ -218,16 +229,40 @@ export default function ContactPage() {
                 <Clock className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-white block mb-0.5">Opening Hours</span>
-                  <span>{settings.opening_hours || 'Mon - Sat: 9:00 AM - 7:30 PM | Sun: 10:00 AM - 5:00 PM'}</span>
+                  <span>{settings.opening_hours || 'Monday - Saturday: 8:00 AM - 6:00 PM | Sunday: 9:00 AM - 5:00 PM'}</span>
                 </div>
               </li>
 
               <li className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
-                <div>
+                <div className="space-y-0.5">
                   <span className="font-semibold text-white block mb-0.5">Telephone</span>
-                  <a href={`tel:${settings.phone_number}`} className="hover:text-brass-300">
-                    {settings.phone_number || '+94 11 234 5678'}
+                  <a
+                    href={`tel:${(settings.phone_number || '+94 71 518 1850').replace(/\s+/g, '')}`}
+                    className="hover:text-brass-300 block"
+                  >
+                    {settings.phone_number || '+94 71 518 1850'}
+                  </a>
+                  {settings.phone_secondary && (
+                    <a
+                      href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}
+                      className="hover:text-brass-300 block text-cream-300/70"
+                    >
+                      {settings.phone_secondary}
+                    </a>
+                  )}
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold text-white block mb-0.5">Email</span>
+                  <a
+                    href={`mailto:${settings.email || 'chandrafurniture55@gmail.com'}`}
+                    className="hover:text-brass-300"
+                  >
+                    {settings.email || 'chandrafurniture55@gmail.com'}
                   </a>
                 </div>
               </li>

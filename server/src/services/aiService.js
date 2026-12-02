@@ -24,6 +24,10 @@ export async function getBedroomSetAdvice({
   selectedItemIds = [],
   customerMessage,
 }) {
+  const currencySetting = await prisma.siteSetting.findUnique({ where: { key: 'currency_symbol' } });
+  const rawSym = currencySetting?.value || 'Rs.';
+  const curr = rawSym.length > 1 && !rawSym.endsWith(' ') ? `${rawSym} ` : rawSym;
+
   // 1. Fetch live in-stock products related to bedrooms & decor
   const liveProducts = await prisma.product.findMany({
     where: {
@@ -89,7 +93,7 @@ Your task is to help the customer curate a harmonious bedroom set.
 STRICT CONSTRAINTS (CRITICAL):
 1. You must ONLY recommend products from the provided LIVE CATALOG. Never invent or hallucinate items, dimensions, colors, or prices.
 2. NEVER recommend items with 0 stock.
-3. Always check the customer's budget ($${budget || 5000}) against their current total ($${currentTotal}). Alert them if adding an item exceeds budget or suggest smart alternatives.
+3. Always check the customer's budget (${curr}${budget || 5000}) against their current total (${curr}${currentTotal}). Alert them if adding an item exceeds budget or suggest smart alternatives.
 4. Explain WHY the suggested pieces complement each other (e.g., matching teak undertones, balance of open airiness with fluted storage, textural play of bouclé linen with natural wood grain).
 5. Address room size compatibility (e.g., in a Small room, advise against oversized 3-door wardrobes and suggest hydraulic storage beds or floating nightstands).
 6. Keep your tone warm, sophisticated, welcoming, and professional.
@@ -97,7 +101,7 @@ STRICT CONSTRAINTS (CRITICAL):
 
   const userPrompt = `
 Customer Profile:
-- Target Budget: $${budget || 'Flexible'}
+- Target Budget: ${curr}${budget || 'Flexible'}
 - Room Size: ${roomSize || 'Medium'}
 - Preferred Style: ${style || 'Modern'}
 - Preferred Color Palette: ${colorPreference || 'Warm Earthy / Neutral'}
@@ -105,10 +109,10 @@ Customer Profile:
 Current Selected Items (${currentlySelected.length}):
 ${
   currentlySelected.length > 0
-    ? currentlySelected.map((i) => `- ${i.name} ($${i.finalPrice}) [${i.material}]`).join('\n')
+    ? currentlySelected.map((i) => `- ${i.name} (${curr}${i.finalPrice}) [${i.material}]`).join('\n')
     : '(None selected yet)'
 }
-Current Total: $${currentTotal}
+Current Total: ${curr}${currentTotal}
 
 Customer Question / Prompt:
 "${customerMessage || 'Please review my selections and suggest complementary matching items to complete my bedroom set within my budget.'}"
@@ -152,6 +156,7 @@ ${JSON.stringify(catalogContext, null, 2)}
     currentTotal,
     catalogContext,
     customerMessage,
+    curr,
   });
 
   return {
@@ -183,6 +188,7 @@ function generateLocalAdvisorResponse({
   currentTotal,
   catalogContext,
   customerMessage,
+  curr = 'Rs. ',
 }) {
   const targetBudget = Number(budget) || 4500;
   const remainingBudget = targetBudget - currentTotal;
@@ -217,29 +223,29 @@ function generateLocalAdvisorResponse({
       unselected.find((p) => p.category.toLowerCase() === 'beds');
 
     if (idealBed) {
-      recommendation += `⭐ **Primary Anchor**: I highly recommend the [${idealBed.name}] ($${idealBed.finalPrice}). Its ${idealBed.material} pairs effortlessly with ${colorPreference || 'warm neutral'} accents and features tailored dimensions (${idealBed.dimensions}) suited for your ${roomSize || 'Medium'} space.\n\n`;
+      recommendation += `⭐ **Primary Anchor**: I highly recommend the [${idealBed.name}] (${curr}${idealBed.finalPrice}). Its ${idealBed.material} pairs effortlessly with ${colorPreference || 'warm neutral'} accents and features tailored dimensions (${idealBed.dimensions}) suited for your ${roomSize || 'Medium'} space.\n\n`;
       recommendedItems.push(idealBed);
     }
 
     // Recommend complementary nightstand / lamp
     const lamp = unselected.find((p) => p.name.toLowerCase().includes('lamp'));
     if (lamp) {
-      recommendation += `✨ **Ambient Touch**: Pair it with the [${lamp.name}] ($${lamp.finalPrice}) to introduce soothing 2700K evening luminescence.\n\n`;
+      recommendation += `✨ **Ambient Touch**: Pair it with the [${lamp.name}] (${curr}${lamp.finalPrice}) to introduce soothing 2700K evening luminescence.\n\n`;
       recommendedItems.push(lamp);
     }
   } else {
-    recommendation += `You currently have **${currentlySelected.length} item(s)** selected, with a live total of **$${currentTotal}** (Budget remaining: **$${Math.max(0, remainingBudget)}**).\n\n`;
+    recommendation += `You currently have **${currentlySelected.length} item(s)** selected, with a live total of **${curr}${currentTotal}** (Budget remaining: **${curr}${Math.max(0, remainingBudget)}**).\n\n`;
 
     if (!hasBed) {
       const bed = unselected.find((p) => p.category.toLowerCase() === 'beds');
       if (bed) {
-        recommendation += `🛏️ **Missing Bed**: Consider adding the [${bed.name}] ($${bed.finalPrice}) to anchor the room.\n`;
+        recommendation += `🛏️ **Missing Bed**: Consider adding the [${bed.name}] (${curr}${bed.finalPrice}) to anchor the room.\n`;
         recommendedItems.push(bed);
       }
     } else if (!hasMattress) {
       const mattress = unselected.find((p) => p.name.toLowerCase().includes('mattress'));
       if (mattress) {
-        recommendation += `☁️ **Ergonomic Sleep**: To pair with your bed frame, our in-stock [${mattress.name}] ($${mattress.finalPrice}) offers 7-zone orthopedic spinal alignment.\n\n`;
+        recommendation += `☁️ **Ergonomic Sleep**: To pair with your bed frame, our in-stock [${mattress.name}] (${curr}${mattress.finalPrice}) offers 7-zone orthopedic spinal alignment.\n\n`;
         recommendedItems.push(mattress);
       }
     }
@@ -247,7 +253,7 @@ function generateLocalAdvisorResponse({
     if (!hasNightstandOrTable) {
       const sideTable = unselected.find((p) => p.name.toLowerCase().includes('side table') || p.name.toLowerCase().includes('nesting'));
       if (sideTable) {
-        recommendation += `🪵 **Nightstand Companion**: The [${sideTable.name}] ($${sideTable.finalPrice}) shares the same warm wood tone and keeps bedside essentials within reach.\n\n`;
+        recommendation += `🪵 **Nightstand Companion**: The [${sideTable.name}] (${curr}${sideTable.finalPrice}) shares the same warm wood tone and keeps bedside essentials within reach.\n\n`;
         recommendedItems.push(sideTable);
       }
     }
@@ -255,14 +261,14 @@ function generateLocalAdvisorResponse({
     if (!hasMirrorOrLamp) {
       const mirror = unselected.find((p) => p.name.toLowerCase().includes('mirror'));
       if (mirror) {
-        recommendation += `🪞 **Light & Depth**: The [${mirror.name}] ($${mirror.finalPrice}) reflects natural morning light, creating the optical illusion of a larger, grander ${roomSize} room.\n\n`;
+        recommendation += `🪞 **Light & Depth**: The [${mirror.name}] (${curr}${mirror.finalPrice}) reflects natural morning light, creating the optical illusion of a larger, grander ${roomSize} room.\n\n`;
         recommendedItems.push(mirror);
       }
     }
 
     // Budget check
     if (remainingBudget < 0) {
-      recommendation += `⚠️ **Budget Note**: Your current selections exceed your preferred budget of $${targetBudget} by $${Math.abs(remainingBudget)}. You can swap individual items or proceed with our custom showroom financing discount!`;
+      recommendation += `⚠️ **Budget Note**: Your current selections exceed your preferred budget of ${curr}${targetBudget} by ${curr}${Math.abs(remainingBudget)}. You can swap individual items or proceed with our custom showroom financing discount!`;
     } else {
       recommendation += `✅ **Budget Health**: You are comfortably within your $${targetBudget} budget with $${remainingBudget} remaining for fine accents!`;
     }

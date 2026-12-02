@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, MessageCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl, formatCurrency, formatDiscountLabel } from '../../utils/formatters';
 
 export default function ProductCard({ product }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -25,10 +26,10 @@ export default function ProductCard({ product }) {
 
   // WhatsApp Pre-filled link
   const productUrl = `${window.location.origin}/product/${product.slug || product.id}`;
-  const whatsappMsg = encodeURIComponent(
+  const whatsappLink = buildWhatsAppUrl(
+    settings.whatsapp_number,
     `Hello Chandra Furniture! I would like to enquire about availability, customization, and pricing for: "${product.name}" (${productUrl})`
   );
-  const whatsappLink = `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${whatsappMsg}`;
 
   // Stock badge determination
   const isOutOfStock = product.stockQuantity === 0;
@@ -65,8 +66,7 @@ export default function ProductCard({ product }) {
           {product.hasDiscount && product.discountDetails && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-terracotta-500 text-white shadow-sm">
               <Sparkles className="w-3 h-3" />
-              {product.discountDetails.value}
-              {product.discountDetails.type === 'PERCENTAGE' ? '%' : '$'} OFF
+              {formatDiscountLabel(product.discountDetails.value, product.discountDetails.type, settings.currency_symbol)}
             </span>
           )}
 
@@ -118,15 +118,15 @@ export default function ProductCard({ product }) {
             {product.hasDiscount ? (
               <>
                 <span className="text-xs text-charcoal-400 line-through">
-                  ${product.price?.toLocaleString()}
+                  {formatCurrency(product.price, settings.currency_symbol)}
                 </span>
                 <span className="font-serif text-xl font-bold text-wood-700">
-                  ${product.finalPrice?.toLocaleString()}
+                  {formatCurrency(product.finalPrice, settings.currency_symbol)}
                 </span>
               </>
             ) : (
               <span className="font-serif text-xl font-bold text-charcoal-950">
-                ${product.price?.toLocaleString()}
+                {formatCurrency(product.price, settings.currency_symbol)}
               </span>
             )}
           </div>

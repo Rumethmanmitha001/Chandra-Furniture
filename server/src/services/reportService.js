@@ -183,10 +183,19 @@ export async function getFinancialSummary({ timeframe = 'month', startDate, endD
   };
 }
 
+async function getCurrencySymbol() {
+  const setting = await prisma.siteSetting.findUnique({ where: { key: 'currency_symbol' } });
+  const symbol = setting?.value || 'Rs.';
+  const separator = symbol.length > 1 && !symbol.endsWith(' ') ? ' ' : '';
+  return `${symbol}${separator}`;
+}
+
 /**
  * Generate Excel buffer for report download
  */
 export async function exportReportExcel(summaryData) {
+  const currencySetting = await prisma.siteSetting.findUnique({ where: { key: 'currency_symbol' } });
+  const currencyLabel = currencySetting?.value || 'Rs.';
   const wb = XLSX.utils.book_new();
 
   // Sheet 1: Financial Summary
@@ -195,7 +204,7 @@ export async function exportReportExcel(summaryData) {
     ['Generated On', new Date().toLocaleString()],
     ['Timeframe', summaryData.timeframe],
     [],
-    ['Metric', 'Amount (USD)'],
+    ['Metric', `Amount (${currencyLabel})`],
     ['Total Orders', summaryData.totalOrders],
     ['Gross Revenue', summaryData.totalRevenue],
     ['Cost of Goods Sold (COGS)', summaryData.totalCOGS],
@@ -242,6 +251,7 @@ export async function exportReportExcel(summaryData) {
  * Generate PDF buffer for report download
  */
 export async function exportReportPdf(summaryData) {
+  const curr = await getCurrencySymbol();
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({ margin: 40 });
@@ -271,12 +281,12 @@ export async function exportReportPdf(summaryData) {
 
       const metrics = [
         ['Total Sales Volume / Orders:', `${summaryData.totalOrders} Completed`],
-        ['Gross Showroom Revenue:', `$${summaryData.totalRevenue.toLocaleString()}`],
-        ['Cost of Goods Sold (COGS):', `$${summaryData.totalCOGS.toLocaleString()}`],
-        ['Gross Showroom Profit:', `$${summaryData.grossProfit.toLocaleString()}`],
+        ['Gross Showroom Revenue:', `${curr}${summaryData.totalRevenue.toLocaleString()}`],
+        ['Cost of Goods Sold (COGS):', `${curr}${summaryData.totalCOGS.toLocaleString()}`],
+        ['Gross Showroom Profit:', `${curr}${summaryData.grossProfit.toLocaleString()}`],
         ['Gross Margin Rate:', `${summaryData.grossMarginPercent}%`],
-        ['Net Operating Profit:', `$${summaryData.netProfit.toLocaleString()}`],
-        ['Outstanding Customer Receivables:', `$${summaryData.totalPending.toLocaleString()}`],
+        ['Net Operating Profit:', `${curr}${summaryData.netProfit.toLocaleString()}`],
+        ['Outstanding Customer Receivables:', `${curr}${summaryData.totalPending.toLocaleString()}`],
       ];
 
       doc.fontSize(11).fillColor('#374151');
@@ -291,10 +301,10 @@ export async function exportReportPdf(summaryData) {
       doc.fontSize(11).fillColor('#374151');
       doc.text(`Total Physical Units in Stock: ${summaryData.inventory.totalUnitsInStock} units`);
       doc.text(
-        `Total Inventory Asset Value (Cost): $${summaryData.inventory.totalStockValuationCost.toLocaleString()}`
+        `Total Inventory Asset Value (Cost): ${curr}${summaryData.inventory.totalStockValuationCost.toLocaleString()}`
       );
       doc.text(
-        `Estimated Retail Floor Value: $${summaryData.inventory.totalStockValuationRetail.toLocaleString()}`
+        `Estimated Retail Floor Value: ${curr}${summaryData.inventory.totalStockValuationRetail.toLocaleString()}`
       );
       doc.text(`Low Stock Threshold Warnings: ${summaryData.inventory.lowStockCount} items`);
       doc.moveDown(1.5);
@@ -306,7 +316,7 @@ export async function exportReportPdf(summaryData) {
 
       summaryData.bestPerformers.forEach((p, index) => {
         doc.text(
-          `${index + 1}. ${p.name} (${p.category}) — ${p.unitsSold} units | Rev: $${p.revenue.toLocaleString()} | Profit: $${p.profit.toLocaleString()}`
+          `${index + 1}. ${p.name} (${p.category}) — ${p.unitsSold} units | Rev: ${curr}${p.revenue.toLocaleString()} | Profit: ${curr}${p.profit.toLocaleString()}`
         );
       });
 

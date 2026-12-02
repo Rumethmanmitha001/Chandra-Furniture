@@ -23,7 +23,7 @@ async function main() {
   const seller = await prisma.user.create({
     data: {
       email: 'seller@chandrafurniture.com',
-      phone: '+94771234567',
+      phone: '+94766851230',
       name: 'Chandra Perera (Proprietor)',
       role: 'SELLER'
     }
@@ -1173,17 +1173,17 @@ async function main() {
   const siteSettings = [
     { key: 'site_name', value: 'Chandra Furniture' },
     { key: 'tagline', value: 'Artisan Solid Teak & Contemporary Luxury Furniture' },
-    { key: 'whatsapp_number', value: '+94771234567' },
+    { key: 'whatsapp_number', value: '+94766851230' },
     { key: 'whatsapp_greeting', value: 'Hello Chandra Furniture! I am browsing your showroom collection and would like more details about' },
-    { key: 'phone_number', value: '+94 11 234 5678' },
-    { key: 'phone_secondary', value: '+94 77 123 4567' },
-    { key: 'email', value: 'hello@chandrafurniture.com' },
-    { key: 'address', value: 'No. 142, Galle Road, Colombo 03, Western Province, Sri Lanka' },
-    { key: 'opening_hours', value: 'Monday - Saturday: 9:00 AM - 7:30 PM | Sunday: 10:00 AM - 5:00 PM' },
+    { key: 'phone_number', value: '+94 71 518 1850' },
+    { key: 'phone_secondary', value: '+94 76 685 1230' },
+    { key: 'email', value: 'chandrafurniture55@gmail.com' },
+    { key: 'address', value: 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka' },
+    { key: 'opening_hours', value: 'Monday - Saturday: 8:00 AM - 6:00 PM | Sunday: 9:00 AM - 5:00 PM' },
     { key: 'parking_info', value: 'Complimentary valet and dedicated basement customer parking on premises' },
-    { key: 'map_embed_url', value: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.798511757646!2d79.85141977587637!3d6.914644393084865!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2596b6b7a5e8f%3A0x6b09a47c7c309855!2sColombo%2003%2C%20Sri%20Lanka!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk' },
-    { key: 'map_lat_lng', value: '6.9022, 79.8540' },
-    { key: 'currency_symbol', value: '$' },
+    { key: 'map_embed_url', value: 'https://maps.app.goo.gl/Nc1bnU5f8CUpaDb89' },
+    { key: 'map_lat_lng', value: '6.101895, 80.476392' },
+    { key: 'currency_symbol', value: 'Rs.' },
     { key: 'warranty_years', value: '10' }
   ];
 

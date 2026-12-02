@@ -20,8 +20,11 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function SellerDashboardPage() {
+  const { settings } = useSettings();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -98,7 +101,7 @@ export default function SellerDashboardPage() {
               <DollarSign className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="font-serif text-3xl font-bold text-charcoal-950">
-              ${(cards.todaySales || 0).toLocaleString()}
+              {formatCurrency(cards.todaySales || 0, settings.currency_symbol)}
             </div>
           </div>
           <span className="text-[11px] text-charcoal-500 mt-4 block">
@@ -114,11 +117,11 @@ export default function SellerDashboardPage() {
               <TrendingUp className="w-4 h-4 text-wood-600" />
             </div>
             <div className="font-serif text-3xl font-bold text-charcoal-950">
-              ${(cards.monthlyRevenue || 0).toLocaleString()}
+              {formatCurrency(cards.monthlyRevenue || 0, settings.currency_symbol)}
             </div>
           </div>
           <span className="text-[11px] text-emerald-700 font-medium mt-4 block">
-            Gross Profit: ${(cards.monthlyProfit || 0).toLocaleString()}
+            Gross Profit: {formatCurrency(cards.monthlyProfit || 0, settings.currency_symbol)}
           </span>
         </div>
 
@@ -195,7 +198,10 @@ export default function SellerDashboardPage() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F0EADF" />
               <XAxis dataKey="formattedDate" tick={{ fontSize: 11, fill: '#6B7280' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#6B7280' }} tickFormatter={(v) => `$${v}`} />
+              <YAxis
+                tick={{ fontSize: 11, fill: '#6B7280' }}
+                tickFormatter={(v) => formatCurrency(v, settings.currency_symbol)}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#1A1816',
@@ -301,7 +307,7 @@ export default function SellerDashboardPage() {
                   <div>
                     <h4 className="font-bold text-charcoal-900 line-clamp-1">{item.name}</h4>
                     <span className="text-[11px] text-charcoal-500">
-                      ${item.price} • {item.category?.name}
+                      {formatCurrency(item.price, settings.currency_symbol)} • {item.category?.name}
                     </span>
                   </div>
                 </div>

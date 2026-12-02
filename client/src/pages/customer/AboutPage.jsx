@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Heart, Award, Trees, Users, Clock } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 const TIMELINE = [
   {
@@ -15,7 +16,7 @@ const TIMELINE = [
   {
     year: '2012',
     title: 'Contemporary Flagship Launch',
-    desc: 'Opened our flagship showroom on Galle Road, Colombo 03, harmonizing classic solid hardwoods with minimalist Scandinavian lines and Tuscan leather.',
+    desc: 'Opened our flagship showroom at No. 89, Deniyaya Road, Akuressa, harmonizing classic solid hardwoods with minimalist Scandinavian lines and Tuscan leather.',
   },
   {
     year: '2026',
@@ -46,6 +47,7 @@ const TEAM = [
 ];
 
 export default function AboutPage() {
+  const { settings } = useSettings();
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-24">
       {/* 1. Hero Story */}
@@ -74,7 +76,7 @@ export default function AboutPage() {
               <span className="text-xs text-charcoal-600 block mt-0.5">Plantation Teak</span>
             </div>
             <div>
-              <span className="font-serif text-3xl font-bold text-wood-700">10-Yr</span>
+              <span className="font-serif text-3xl font-bold text-wood-700">{settings.warranty_years || '10'}-Yr</span>
               <span className="text-xs text-charcoal-600 block mt-0.5">Timber Warranty</span>
             </div>
           </div>

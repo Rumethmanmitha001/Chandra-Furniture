@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Tag, Plus, Trash2, Calendar, Clock, Sparkles, X } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatDiscountLabel } from '../../utils/formatters';
 
 export default function SellerDiscountsPage() {
+  const { settings } = useSettings();
   const [discounts, setDiscounts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -121,8 +124,7 @@ export default function SellerDiscountsPage() {
                     </td>
 
                     <td className="py-4 px-4 font-serif font-bold text-sm text-wood-800">
-                      {d.value}
-                      {d.discountType === 'PERCENTAGE' ? '%' : '$'} OFF
+                      {formatDiscountLabel(d.value, d.discountType, settings.currency_symbol)}
                     </td>
 
                     <td className="py-4 px-4 font-medium text-charcoal-700">
@@ -217,7 +219,7 @@ export default function SellerDiscountsPage() {
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs font-medium focus:outline-none"
                   >
                     <option value="PERCENTAGE">Percentage (%)</option>
-                    <option value="FIXED">Fixed Amount ($)</option>
+                    <option value="FIXED">Fixed Amount ({settings.currency_symbol || 'Rs.'})</option>
                   </select>
                 </div>
 

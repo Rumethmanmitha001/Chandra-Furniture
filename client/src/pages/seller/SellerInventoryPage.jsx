@@ -12,8 +12,11 @@ import {
   Save,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
+import { useSettings } from '../../context/SettingsContext';
+import { formatCurrency } from '../../utils/formatters';
 
 export default function SellerInventoryPage() {
+  const { settings } = useSettings();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -330,12 +333,12 @@ export default function SellerInventoryPage() {
 
                     {/* Retail Price */}
                     <td className="py-3 px-4 font-serif font-bold text-charcoal-950">
-                      ${p.price?.toLocaleString()}
+                      {formatCurrency(p.price, settings.currency_symbol)}
                     </td>
 
                     {/* Cost Price */}
                     <td className="py-3 px-4 text-charcoal-500 font-mono">
-                      ${p.costPrice?.toLocaleString()}
+                      {formatCurrency(p.costPrice, settings.currency_symbol)}
                     </td>
 
                     {/* Stock Quantity (Inline Edit) */}
@@ -484,7 +487,7 @@ export default function SellerInventoryPage() {
               <div className="grid grid-cols-4 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Retail Price ($) *
+                    Retail Price ({settings.currency_symbol || 'Rs.'}) *
                   </label>
                   <input
                     type="number"
@@ -498,7 +501,7 @@ export default function SellerInventoryPage() {
 
                 <div>
                   <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Cost Price ($) *
+                    Cost Price ({settings.currency_symbol || 'Rs.'}) *
                   </label>
                   <input
                     type="number"

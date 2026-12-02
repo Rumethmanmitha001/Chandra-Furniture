@@ -19,6 +19,7 @@ import {
 import confetti from 'canvas-confetti';
 import { apiRequest } from '../../utils/api';
 import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsAppUrl, formatCurrency } from '../../utils/formatters';
 
 export default function BedroomBuilderPage() {
   const { settings } = useSettings();
@@ -192,12 +193,18 @@ export default function BedroomBuilderPage() {
   // WhatsApp Share
   const handleShareWhatsApp = () => {
     const itemsList = selectedItems
-      .map((i) => `• ${i.name} ($${i.price}) x ${i.quantity || 1}`)
-      .join('%0A');
-    const msg = encodeURIComponent(
-      `Hello Chandra Furniture! I built a custom bedroom set on your website:%0A%0A*Theme:* ${style} (${roomSize} Room)%0A*Budget:* $${budget}%0A*Total Price:* $${liveTotal}%0A%0A*Selected Items:*%0A${itemsList}%0A%0APlease let me know the delivery timeframe and available fabric swatches!`
+      .map((i) => `• ${i.name} (${formatCurrency(i.price, settings.currency_symbol)}) x ${i.quantity || 1}`)
+      .join('\n');
+    const url = buildWhatsAppUrl(
+      settings.whatsapp_number,
+      `Hello Chandra Furniture! I built a custom bedroom set on your website:\n\n*Theme:* ${style} (${roomSize} Room)\n*Budget:* ${formatCurrency(
+        budget,
+        settings.currency_symbol
+      )}\n*Total Price:* ${formatCurrency(
+        liveTotal,
+        settings.currency_symbol
+      )}\n\n*Selected Items:*\n${itemsList}\n\nPlease let me know the delivery timeframe and available fabric swatches!`
     );
-    const url = `https://wa.me/${(settings.whatsapp_number || '+94771234567').replace(/[^0-9]/g, '')}?text=${msg}`;
     window.open(url, '_blank');
   };
 
@@ -228,7 +235,7 @@ export default function BedroomBuilderPage() {
           name: quoteForm.name,
           phone: quoteForm.phone,
           email: quoteForm.email,
-          subject: `Quote Request for ${style} Bedroom Suite ($${liveTotal})`,
+          subject: `Quote Request for ${style} Bedroom Suite (${formatCurrency(liveTotal, settings.currency_symbol)})`,
           message: `Customer requested official quote for a ${selectedItems.length}-item set. Notes: ${quoteForm.notes}`,
         }),
       });
@@ -268,7 +275,9 @@ export default function BedroomBuilderPage() {
             <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-800">
               Target Budget
             </label>
-            <span className="text-sm font-serif font-bold text-wood-700">${budget}</span>
+            <span className="text-sm font-serif font-bold text-wood-700">
+              {formatCurrency(budget, settings.currency_symbol)}
+            </span>
           </div>
           <input
             type="range"
@@ -280,8 +289,8 @@ export default function BedroomBuilderPage() {
             className="w-full accent-wood-600 cursor-pointer"
           />
           <div className="flex justify-between text-[10px] text-charcoal-500 font-mono">
-            <span>$2,000</span>
-            <span>$10,000</span>
+            <span>{formatCurrency(2000, settings.currency_symbol)}</span>
+            <span>{formatCurrency(10000, settings.currency_symbol)}</span>
           </div>
         </div>
 
@@ -354,9 +363,11 @@ export default function BedroomBuilderPage() {
                 Live Suite Value
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="font-serif text-3xl font-bold">${liveTotal}</span>
+                <span className="font-serif text-3xl font-bold">
+                  {formatCurrency(liveTotal, settings.currency_symbol)}
+                </span>
                 <span className="text-xs text-cream-300/70">
-                  of ${budget} budget ({budgetPercentage}%)
+                  of {formatCurrency(budget, settings.currency_symbol)} budget ({budgetPercentage}%)
                 </span>
               </div>
             </div>
@@ -373,7 +384,9 @@ export default function BedroomBuilderPage() {
               </div>
               <div className="flex justify-between text-[10px] text-cream-300/70 mt-1">
                 <span>
-                  {remainingBudget >= 0 ? `$${remainingBudget} left` : `$${Math.abs(remainingBudget)} over`}
+                  {remainingBudget >= 0
+                    ? `${formatCurrency(remainingBudget, settings.currency_symbol)} left`
+                    : `${formatCurrency(Math.abs(remainingBudget), settings.currency_symbol)} over`}
                 </span>
                 <span>{selectedItems.length} piece(s)</span>
               </div>
@@ -430,7 +443,9 @@ export default function BedroomBuilderPage() {
                         <span className="text-[10px] font-semibold text-brass-300 block line-clamp-1">
                           {item.name}
                         </span>
-                        <span className="text-xs font-bold font-serif">${item.price}</span>
+                        <span className="text-xs font-bold font-serif">
+                          {formatCurrency(item.price, settings.currency_symbol)}
+                        </span>
                       </div>
                     </div>
                   );
@@ -618,7 +633,9 @@ export default function BedroomBuilderPage() {
                   <div className="space-y-1 mb-4">
                     <h4 className="font-serif text-sm font-bold text-charcoal-900 line-clamp-1">{item.name}</h4>
                     <p className="text-[11px] text-charcoal-600 font-light line-clamp-1">{item.material}</p>
-                    <p className="text-[11px] text-wood-700 font-serif font-bold">${item.price}</p>
+                    <p className="text-[11px] text-wood-700 font-serif font-bold">
+                      {formatCurrency(item.price, settings.currency_symbol)}
+                    </p>
                   </div>
 
                   {isSelected ? (
@@ -661,7 +678,9 @@ export default function BedroomBuilderPage() {
               Request Official Showroom Quote
             </h3>
             <p className="text-xs text-charcoal-600 mt-1">
-              Your {selectedItems.length}-piece custom suite total is <strong>${liveTotal}</strong>. Our senior consultant will prepare a tailored proposal with delivery schedule and swatches.
+              Your {selectedItems.length}-piece custom suite total is{' '}
+              <strong>{formatCurrency(liveTotal, settings.currency_symbol)}</strong>. Our senior consultant will
+              prepare a tailored proposal with delivery schedule and swatches.
             </p>
 
             {quoteSubmitted ? (
