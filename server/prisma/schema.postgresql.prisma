@@ -1,0 +1,185 @@
+// PostgreSQL version of the schema for production deployment (Render, Supabase, Neon, Railway)
+// To use PostgreSQL, replace schema.prisma with this file or change:
+// provider = "postgresql" and set DATABASE_URL in .env to your PostgreSQL connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  phone     String?    @unique
+  name      String
+  role      String     @default("SELLER")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  loginLogs LoginLog[]
+}
+
+model Category {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  description   String?
+  imageUrl      String?
+  displayOrder  Int           @default(0)
+  subcategories Subcategory[]
+  products      Product[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Subcategory {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id                 String            @id @default(uuid())
+  name               String
+  slug               String            @unique
+  description        String
+  price              Float
+  costPrice          Float
+  stockQuantity      Int               @default(0)
+  lowStockThreshold  Int               @default(3)
+  dimensions         String
+  material           String
+  color              String
+  style              String            @default("Modern")
+  roomSize           String            @default("Medium")
+  images             String
+  categoryId         String
+  category           Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategoryId      String?
+  subcategory        Subcategory?      @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  isFeatured         Boolean           @default(false)
+  isBestSeller       Boolean           @default(false)
+  isActive           Boolean           @default(true)
+  salesCount         Int               @default(0)
+  orderItems         OrderItem[]
+  customerEnquiries  CustomerEnquiry[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model Discount {
+  id               String    @id @default(uuid())
+  title            String
+  discountType     String
+  value            Float
+  appliesTo        String    @default("ALL")
+  targetCategoryId String?
+  targetProductIds String?
+  startDate        DateTime
+  endDate          DateTime
+  isActive         Boolean   @default(true)
+  bannerText       String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  orderNumber   String      @unique
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  orderType     String      @default("SHOWROOM")
+  paymentMethod String      @default("CASH")
+  totalAmount   Float
+  costAmount    Float       @default(0)
+  amountPaid    Float
+  amountPending Float       @default(0)
+  status        String      @default("COMPLETED")
+  notes         String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id            String   @id @default(uuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  unitPrice     Float
+  unitCostPrice Float
+  subtotal      Float
+  createdAt     DateTime @default(now())
+}
+
+model CustomerEnquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String
+  subject   String?
+  message   String
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SavedBedroomSet {
+  id              String   @id @default(uuid())
+  setName         String
+  customerName    String?
+  customerPhone   String?
+  budget          Float
+  roomSize        String
+  style           String
+  colorPreference String
+  selectedItems   String
+  totalPrice      Float
+  discountAmount  Float    @default(0)
+  quoteRequested  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model OtpRecord {
+  id         String   @id @default(uuid())
+  identifier String
+  hashedOtp  String
+  attempts   Int      @default(0)
+  expiresAt  DateTime
+  isUsed     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model LoginLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  identifier String
+  ipAddress  String?
+  userAgent  String?
+  status     String
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

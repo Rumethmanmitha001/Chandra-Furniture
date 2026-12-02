@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  phone     String?    @unique
+  name      String
+  role      String     @default("SELLER") // SELLER, ADMIN
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  loginLogs LoginLog[]
+}
+
+model Category {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  description   String?
+  imageUrl      String?
+  displayOrder  Int           @default(0)
+  subcategories Subcategory[]
+  products      Product[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Subcategory {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id                 String            @id @default(uuid())
+  name               String
+  slug               String            @unique
+  description        String
+  price              Float
+  costPrice          Float             // For COGS and profit reporting
+  stockQuantity      Int               @default(0)
+  lowStockThreshold  Int               @default(3) // Threshold for alerts
+  dimensions         String            // e.g., "W 210cm x D 95cm x H 85cm"
+  material           String            // e.g., "Solid Teak Wood, Tuscan Leather"
+  color              String            // e.g., "Warm Walnut, Forest Green"
+  style              String            @default("Modern") // Modern, Classic, Rustic, Minimalist
+  roomSize           String            @default("Medium") // Small, Medium, Large, Any
+  images             String            // JSON-stringified array of image URLs
+  categoryId         String
+  category           Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategoryId      String?
+  subcategory        Subcategory?      @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  isFeatured         Boolean           @default(false)
+  isBestSeller       Boolean           @default(false)
+  isActive           Boolean           @default(true)
+  salesCount         Int               @default(0)
+  orderItems         OrderItem[]
+  customerEnquiries  CustomerEnquiry[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model Discount {
+  id               String    @id @default(uuid())
+  title            String    // e.g., "Spring Living Room Sale"
+  discountType     String    // "PERCENTAGE" or "FIXED"
+  value            Float     // percentage (e.g. 15 for 15%) or fixed amount (e.g. 5000)
+  appliesTo        String    @default("ALL") // "ALL", "CATEGORY", "PRODUCT"
+  targetCategoryId String?
+  targetProductIds String?   // JSON array of product IDs if appliesTo is PRODUCT
+  startDate        DateTime
+  endDate          DateTime
+  isActive         Boolean   @default(true)
+  bannerText       String?   // Banner message shown in popup & hero
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  orderNumber   String      @unique // e.g. "CF-2026-001"
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  orderType     String      @default("SHOWROOM") // "SHOWROOM", "ONLINE_ENQUIRY"
+  paymentMethod String      @default("CASH") // "CASH", "CARD", "BANK_TRANSFER", "UPI_ONLINE"
+  totalAmount   Float
+  costAmount    Float       @default(0) // Total COGS for this order
+  amountPaid    Float
+  amountPending Float       @default(0)
+  status        String      @default("COMPLETED") // "COMPLETED", "PENDING", "CANCELLED"
+  notes         String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id            String   @id @default(uuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  unitPrice     Float
+  unitCostPrice Float
+  subtotal      Float
+  createdAt     DateTime @default(now())
+}
+
+model CustomerEnquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String
+  subject   String?
+  message   String
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  status    String   @default("NEW") // "NEW", "CONTACTED", "RESOLVED"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SavedBedroomSet {
+  id              String   @id @default(uuid())
+  setName         String
+  customerName    String?
+  customerPhone   String?
+  budget          Float
+  roomSize        String
+  style           String
+  colorPreference String
+  selectedItems   String   // JSON string of items with quantities and snapshot prices
+  totalPrice      Float
+  discountAmount  Float    @default(0)
+  quoteRequested  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model OtpRecord {
+  id         String   @id @default(uuid())
+  identifier String   // email or phone
+  hashedOtp  String
+  attempts   Int      @default(0)
+  expiresAt  DateTime
+  isUsed     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model LoginLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  identifier String
+  ipAddress  String?
+  userAgent  String?
+  status     String   // "SUCCESS", "FAILED", "LOCKED_OUT"
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

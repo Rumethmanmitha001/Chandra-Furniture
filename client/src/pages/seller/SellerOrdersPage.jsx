@@ -1,0 +1,514 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Receipt,
+  Plus,
+  Search,
+  CheckCircle,
+  AlertCircle,
+  X,
+  PlusCircle,
+  Trash2,
+  DollarSign,
+  User,
+} from 'lucide-react';
+import { apiRequest } from '../../utils/api';
+
+export default function SellerOrdersPage() {
+  const [orders, setOrders] = useState([]);
+  const [inventory, setInventory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  // Record Sale Form State
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [orderType, setOrderType] = useState('SHOWROOM');
+  const [paymentMethod, setPaymentMethod] = useState('CARD');
+  const [selectedItems, setSelectedItems] = useState([]); // [{ productId, quantity, unitPrice }]
+  const [amountPaid, setAmountPaid] = useState('');
+  const [notes, setNotes] = useState('');
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  const fetchOrdersAndStock = async () => {
+    setLoading(true);
+    try {
+      const [ordRes, invRes] = await Promise.all([
+        apiRequest('/orders'),
+        apiRequest('/products/seller/inventory'),
+      ]);
+      if (ordRes.success) setOrders(ordRes.data);
+      if (invRes.success) setInventory(invRes.data);
+    } catch (e) {
+      console.warn('Orders fetch error', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrdersAndStock();
+  }, []);
+
+  // Calculate live order total for the sale form
+  const orderTotal = selectedItems.reduce((acc, item) => {
+    const prod = inventory.find((p) => p.id === item.productId);
+    const price = item.unitPrice !== undefined ? item.unitPrice : prod?.price || 0;
+    return acc + price * item.quantity;
+  }, 0);
+
+  // Add Item to sale line
+  const handleAddItem = (productId) => {
+    const prod = inventory.find((p) => p.id === productId);
+    if (!prod) return;
+
+    if (prod.stockQuantity <= 0) {
+      alert(`Cannot add "${prod.name}" - out of showroom stock.`);
+      return;
+    }
+
+    setSelectedItems((prev) => {
+      const exists = prev.find((i) => i.productId === productId);
+      if (exists) {
+        if (exists.quantity >= prod.stockQuantity) {
+          alert(`Only ${prod.stockQuantity} available in stock.`);
+          return prev;
+        }
+        return prev.map((i) =>
+          i.productId === productId ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [...prev, { productId, quantity: 1, unitPrice: prod.finalPrice || prod.price }];
+    });
+  };
+
+  const handleRemoveItem = (productId) => {
+    setSelectedItems((prev) => prev.filter((i) => i.productId !== productId));
+  };
+
+  const handleRecordSale = async (e) => {
+    e.preventDefault();
+    if (selectedItems.length === 0) {
+      setErrorMsg('Please add at least one showroom piece to this order.');
+      return;
+    }
+
+    setErrorMsg(null);
+    try {
+      const paid = amountPaid === '' ? orderTotal : parseFloat(amountPaid);
+
+      const res = await apiRequest('/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerName,
+          customerPhone,
+          customerEmail,
+          orderType,
+          paymentMethod,
+          items: selectedItems,
+          amountPaid: paid,
+          notes,
+        }),
+      });
+
+      if (res.success) {
+        // Reset form
+        setCustomerName('');
+        setCustomerPhone('');
+        setCustomerEmail('');
+        setSelectedItems([]);
+        setAmountPaid('');
+        setNotes('');
+        setModalOpen(false);
+        fetchOrdersAndStock(); // Refreshes orders and updated decremented stock!
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Error recording transaction.');
+    }
+  };
+
+  // Filter orders by search
+  const filteredOrders = orders.filter(
+    (o) =>
+      o.orderNumber.toLowerCase().includes(search.toLowerCase()) ||
+      o.customerName.toLowerCase().includes(search.toLowerCase()) ||
+      o.customerPhone.includes(search)
+  );
+
+  return (
+    <div className="p-8 space-y-8 max-w-7xl mx-auto">
+      {/* Top Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] uppercase font-bold tracking-widest text-wood-600">
+            Showroom POS & In-Person Transactions
+          </span>
+          <h1 className="font-serif text-3xl font-bold text-charcoal-950 mt-0.5">
+            Sales & Orders Register
+          </h1>
+        </div>
+
+        <button
+          onClick={() => {
+            setErrorMsg(null);
+            setModalOpen(true);
+          }}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold uppercase tracking-wider shadow-md transition-all"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Record In-Person Sale</span>
+        </button>
+      </div>
+
+      {/* Search Input */}
+      <div className="p-4 rounded-2xl bg-white border border-wood-200 shadow-soft">
+        <div className="relative w-full sm:w-96">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-400" />
+          <input
+            type="text"
+            placeholder="Search by order #, customer name or phone..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-cream-50 border border-wood-200 text-xs focus:outline-none focus:ring-1 focus:ring-wood-500"
+          />
+        </div>
+      </div>
+
+      {/* Orders Register Table */}
+      <div className="rounded-3xl bg-white border border-wood-200 shadow-soft overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-cream-100/70 border-b border-wood-200 uppercase text-[10px] tracking-wider text-charcoal-600 font-bold">
+              <tr>
+                <th className="py-4 px-6">Order ID & Date</th>
+                <th className="py-4 px-4">Customer Details</th>
+                <th className="py-4 px-4">Type & Channel</th>
+                <th className="py-4 px-4">Pieces Acquired</th>
+                <th className="py-4 px-4">Payment Method</th>
+                <th className="py-4 px-4">Total Amount</th>
+                <th className="py-4 px-6 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-wood-100">
+              {filteredOrders.map((o) => (
+                <tr key={o.id} className="hover:bg-cream-50/50 transition-colors">
+                  <td className="py-4 px-6">
+                    <span className="font-mono font-bold text-charcoal-900 block text-xs">
+                      {o.orderNumber}
+                    </span>
+                    <span className="text-[10px] text-charcoal-500">
+                      {new Date(o.createdAt).toLocaleDateString()} at{' '}
+                      {new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </td>
+
+                  <td className="py-4 px-4">
+                    <span className="font-bold text-charcoal-900 block">{o.customerName}</span>
+                    <span className="text-[10px] text-charcoal-500 font-mono">
+                      {o.customerPhone}
+                    </span>
+                  </td>
+
+                  <td className="py-4 px-4">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                        o.orderType === 'SHOWROOM'
+                          ? 'bg-wood-100 text-wood-800'
+                          : 'bg-blue-100 text-blue-800'
+                      }`}
+                    >
+                      {o.orderType}
+                    </span>
+                  </td>
+
+                  <td className="py-4 px-4">
+                    <span className="font-semibold text-charcoal-900">
+                      {o.items?.length || 0} piece(s)
+                    </span>
+                    <span className="text-[10px] text-charcoal-500 block truncate max-w-xs">
+                      {o.items?.map((i) => `${i.product?.name} (x${i.quantity})`).join(', ')}
+                    </span>
+                  </td>
+
+                  <td className="py-4 px-4 text-charcoal-700 font-medium">
+                    {o.paymentMethod.replace('_', ' ')}
+                  </td>
+
+                  <td className="py-4 px-4">
+                    <span className="font-serif font-bold text-sm text-charcoal-950 block">
+                      ${o.totalAmount?.toLocaleString()}
+                    </span>
+                    {o.amountPending > 0 && (
+                      <span className="text-[10px] text-amber-600 font-semibold block">
+                        Pending: ${o.amountPending}
+                      </span>
+                    )}
+                  </td>
+
+                  <td className="py-4 px-6 text-right">
+                    {o.status === 'COMPLETED' ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">
+                        <CheckCircle className="w-3 h-3" /> Paid & Completed
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800">
+                        <AlertCircle className="w-3 h-3" /> Pending Payment
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* RECORD SALE MODAL (POS) */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-charcoal-950/70 backdrop-blur-sm"
+            onClick={() => setModalOpen(false)}
+          />
+
+          <div className="relative w-full max-w-3xl bg-cream-50 rounded-3xl p-8 shadow-2xl border border-wood-200 z-10 max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-full text-charcoal-700 hover:bg-wood-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="font-serif text-2xl font-bold text-charcoal-950 mb-1">
+              Record In-Person Showroom Sale
+            </h3>
+            <p className="text-xs text-charcoal-600 mb-6">
+              Inventory will decrease automatically and revenue will be reflected on financial statements.
+            </p>
+
+            {errorMsg && (
+              <div className="mb-4 p-3 rounded-xl bg-red-100 text-red-800 text-xs font-medium">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleRecordSale} className="space-y-6">
+              {/* Customer Info */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Customer Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs focus:ring-1 focus:ring-wood-500"
+                    placeholder="e.g. Maya Wickramasinghe"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs focus:ring-1 focus:ring-wood-500"
+                    placeholder="+94 77 ..."
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Customer Email
+                  </label>
+                  <input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs focus:ring-1 focus:ring-wood-500"
+                    placeholder="maya@example.com"
+                  />
+                </div>
+              </div>
+
+              {/* Product Selector for the Order */}
+              <div className="space-y-3 pt-3 border-t border-wood-200">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider">
+                    Select Pieces From Showroom Floor
+                  </label>
+                  <span className="text-xs text-wood-700 font-medium">
+                    {selectedItems.length} item(s) selected
+                  </span>
+                </div>
+
+                {/* Quick Add Dropdown */}
+                <select
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      handleAddItem(e.target.value);
+                      e.target.value = '';
+                    }
+                  }}
+                  className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs font-medium focus:ring-1 focus:ring-wood-500"
+                >
+                  <option value="">Choose piece to add to order...</option>
+                  {inventory.map((p) => (
+                    <option key={p.id} value={p.id} disabled={p.stockQuantity <= 0}>
+                      {p.name} — ${p.price} (In Stock: {p.stockQuantity})
+                    </option>
+                  ))}
+                </select>
+
+                {/* Selected Items Line-Items Table */}
+                {selectedItems.length > 0 && (
+                  <div className="rounded-xl border border-wood-200 overflow-hidden bg-white">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-cream-100 text-charcoal-600 font-bold uppercase text-[10px]">
+                        <tr>
+                          <th className="p-3">Piece Name</th>
+                          <th className="p-3">Unit Price</th>
+                          <th className="p-3">Quantity</th>
+                          <th className="p-3">Subtotal</th>
+                          <th className="p-3 text-right">Remove</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-wood-100">
+                        {selectedItems.map((item) => {
+                          const prod = inventory.find((p) => p.id === item.productId);
+                          const unitPrice = item.unitPrice || prod?.price || 0;
+                          return (
+                            <tr key={item.productId}>
+                              <td className="p-3 font-semibold text-charcoal-900">
+                                {prod?.name}
+                              </td>
+                              <td className="p-3 font-mono">${unitPrice}</td>
+                              <td className="p-3">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max={prod?.stockQuantity || 10}
+                                  value={item.quantity}
+                                  onChange={(e) => {
+                                    const val = parseInt(e.target.value, 10) || 1;
+                                    setSelectedItems((prev) =>
+                                      prev.map((i) =>
+                                        i.productId === item.productId
+                                          ? { ...i, quantity: val }
+                                          : i
+                                      )
+                                    );
+                                  }}
+                                  className="w-16 px-2 py-1 rounded border border-wood-200 text-center font-bold"
+                                />
+                              </td>
+                              <td className="p-3 font-serif font-bold text-wood-800">
+                                ${(unitPrice * item.quantity).toLocaleString()}
+                              </td>
+                              <td className="p-3 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveItem(item.productId)}
+                                  className="text-red-500 hover:text-red-700"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Details */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-wood-200">
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Order Type
+                  </label>
+                  <select
+                    value={orderType}
+                    onChange={(e) => setOrderType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-medium"
+                  >
+                    <option value="SHOWROOM">In-Person Showroom Walk-in</option>
+                    <option value="ONLINE_ENQUIRY">Online / WhatsApp Consultation</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Payment Method
+                  </label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-medium"
+                  >
+                    <option value="CARD">Credit / Debit Card (Visa/Master)</option>
+                    <option value="CASH">Cash at Register</option>
+                    <option value="BANK_TRANSFER">Bank Wire Transfer</option>
+                    <option value="UPI_ONLINE">Online UPI / Payment Gateway</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                    Amount Paid Today ($)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder={`Total: $${orderTotal}`}
+                    value={amountPaid}
+                    onChange={(e) => setAmountPaid(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-bold font-serif"
+                  />
+                  <span className="text-[10px] text-charcoal-500 block mt-0.5">
+                    Leave blank to mark as full settlement (${orderTotal})
+                  </span>
+                </div>
+              </div>
+
+              {/* Total & Submit Button */}
+              <div className="pt-4 border-t border-wood-200 flex items-center justify-between">
+                <div>
+                  <span className="text-xs text-charcoal-500 block">Total Transaction Amount</span>
+                  <span className="font-serif text-2xl font-bold text-charcoal-950">
+                    ${orderTotal.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl border border-wood-200 text-xs font-semibold text-charcoal-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold uppercase tracking-wider shadow-md"
+                  >
+                    Record Sale & Decrement Stock
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
