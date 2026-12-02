@@ -2,10 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const WishlistContext = createContext({
   wishlist: [],
-  toggleWishlist: () => {},
+  toggleWishlist: () => { },
   isInWishlist: () => false,
-  removeFromWishlist: () => {},
-  clearWishlist: () => {},
+  removeFromWishlist: () => { },
+  clearWishlist: () => { },
 });
 
 const WISHLIST_STORAGE_KEY = 'chandra_furniture_wishlist';
