@@ -4,16 +4,14 @@ import {
   Search,
   Edit2,
   Trash2,
-  Check,
   X,
   AlertTriangle,
-  Upload,
-  Image as ImageIcon,
   Save,
 } from 'lucide-react';
 import { apiRequest } from '../../utils/api';
 import { useSettings } from '../../context/SettingsContext';
 import { formatCurrency } from '../../utils/formatters';
+import ProductForm, { getInitialProductForm } from '../../components/seller/ProductForm';
 
 export default function SellerInventoryPage() {
   const { settings } = useSettings();
@@ -30,22 +28,8 @@ export default function SellerInventoryPage() {
   // Add / Edit Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    costPrice: '',
-    stockQuantity: '',
-    lowStockThreshold: 3,
-    dimensions: '',
-    material: '',
-    color: '',
-    style: 'Modern',
-    roomSize: 'Medium',
-    categoryId: '',
-    images: [],
-  });
-  const [imageUploadLoading, setImageUploadLoading] = useState(false);
+  const [formData, setFormData] = useState(() => getInitialProductForm());
+  const [modalSubmitting, setModalSubmitting] = useState(false);
 
   // Load Inventory & Categories
   const fetchInventory = async () => {
@@ -111,21 +95,7 @@ export default function SellerInventoryPage() {
   // Open Modal for New Product
   const handleOpenAdd = () => {
     setEditingProduct(null);
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      costPrice: '',
-      stockQuantity: '5',
-      lowStockThreshold: 3,
-      dimensions: 'W 200cm x D 90cm x H 80cm',
-      material: 'Solid Sri Lankan Teak Wood',
-      color: 'Warm Golden Teak',
-      style: 'Modern',
-      roomSize: 'Medium',
-      categoryId: categories[0]?.id || '',
-      images: ['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80'],
-    });
+    setFormData(getInitialProductForm(categories[0]?.id || ''));
     setModalOpen(true);
   };
 
@@ -153,6 +123,8 @@ export default function SellerInventoryPage() {
       style: p.style,
       roomSize: p.roomSize,
       categoryId: p.categoryId,
+      subcategoryId: p.subcategoryId || '',
+      isFeatured: Boolean(p.isFeatured),
       images: Array.isArray(imgs) ? imgs : [imgs],
     });
     setModalOpen(true);
@@ -175,11 +147,16 @@ export default function SellerInventoryPage() {
   // Submit Modal Form (Create or Update)
   const handleModalSubmit = async (e) => {
     e.preventDefault();
+    setModalSubmitting(true);
     try {
+      const payload = {
+        ...formData,
+        subcategoryId: formData.subcategoryId || null,
+      };
       if (editingProduct) {
         const res = await apiRequest(`/products/${editingProduct.id}`, {
           method: 'PUT',
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
         if (res.success) {
           fetchInventory();
@@ -188,7 +165,7 @@ export default function SellerInventoryPage() {
       } else {
         const res = await apiRequest('/products', {
           method: 'POST',
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
         if (res.success) {
           fetchInventory();
@@ -197,34 +174,8 @@ export default function SellerInventoryPage() {
       }
     } catch (err) {
       alert(err.message || 'Error saving product');
-    }
-  };
-
-  // Image Upload handler
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const data = new FormData();
-    data.append('image', file);
-
-    setImageUploadLoading(true);
-    try {
-      const res = await apiRequest('/products/seller/upload', {
-        method: 'POST',
-        body: data,
-      });
-
-      if (res.success && res.url) {
-        setFormData((prev) => ({
-          ...prev,
-          images: [...prev.images, res.url],
-        }));
-      }
-    } catch (err) {
-      alert('Upload failed. Only JPG/PNG/WebP under 5MB allowed.');
     } finally {
-      setImageUploadLoading(false);
+      setModalSubmitting(false);
     }
   };
 
@@ -433,229 +384,15 @@ export default function SellerInventoryPage() {
               Enter architectural details, cost of goods, and dimensions.
             </p>
 
-            <form onSubmit={handleModalSubmit} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                  Product Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-sm focus:outline-none focus:ring-2 focus:ring-wood-500"
-                  placeholder="e.g. Kallisto Teak L-Sectional"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Category *
-                  </label>
-                  <select
-                    required
-                    value={formData.categoryId}
-                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs focus:outline-none focus:ring-2 focus:ring-wood-500 font-medium"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Design Style
-                  </label>
-                  <select
-                    value={formData.style}
-                    onChange={(e) => setFormData({ ...formData, style: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs focus:outline-none focus:ring-2 focus:ring-wood-500 font-medium"
-                  >
-                    <option value="Modern">Modern Architectural</option>
-                    <option value="Minimalist">Minimalist / Japandi</option>
-                    <option value="Classic">Classic Heritage</option>
-                    <option value="Rustic">Rustic Live Edge</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-4 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Retail Price ({settings.currency_symbol || 'Rs.'}) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    step="0.01"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-serif font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Cost Price ({settings.currency_symbol || 'Rs.'}) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    step="0.01"
-                    value={formData.costPrice}
-                    onChange={(e) => setFormData({ ...formData, costPrice: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Stock Qty *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={formData.stockQuantity}
-                    onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Alert Threshold
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.lowStockThreshold}
-                    onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Dimensions (e.g. W 210 x D 95 x H 85 cm)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.dimensions}
-                    onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl bg-white border border-wood-200 text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                    Master Material
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.material}
-                    onChange={(e) => setFormData({ ...formData, material: e.target.value })}
-                    className="w-full px-4 py-2 rounded-xl bg-white border border-wood-200 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl bg-white border border-wood-200 text-xs"
-                />
-              </div>
-
-              {/* Photo Upload & Gallery */}
-              <div className="space-y-2 pt-2 border-t border-wood-200">
-                <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block">
-                  Showroom Photographs
-                </label>
-                <div className="flex items-center gap-3">
-                  <label className="cursor-pointer px-4 py-2 rounded-xl bg-wood-100 hover:bg-wood-200 text-wood-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{imageUploadLoading ? 'Uploading...' : 'Upload Photo'}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                  </label>
-                  <span className="text-[11px] text-charcoal-500">or paste Unsplash/Image URL below:</span>
-                </div>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="https://images.unsplash.com/..."
-                    id="newImgUrl"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-wood-200 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const el = document.getElementById('newImgUrl');
-                      if (el && el.value.trim()) {
-                        setFormData({ ...formData, images: [...formData.images, el.value.trim()] });
-                        el.value = '';
-                      }
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-charcoal-900 text-white text-xs font-semibold"
-                  >
-                    Add URL
-                  </button>
-                </div>
-
-                {/* Thumbnail list */}
-                <div className="flex gap-2 pt-2 overflow-x-auto">
-                  {formData.images.map((img, idx) => (
-                    <div key={idx} className="relative w-16 h-16 rounded-lg overflow-hidden border border-wood-200">
-                      <img src={img} alt="preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormData({
-                            ...formData,
-                            images: formData.images.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="absolute top-0 right-0 p-1 bg-red-600 text-white rounded-bl"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-wood-200 text-xs font-semibold text-charcoal-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold uppercase tracking-wider shadow-md"
-                >
-                  {editingProduct ? 'Save Modifications' : 'Create Piece'}
-                </button>
-              </div>
-            </form>
+            <ProductForm
+              formData={formData}
+              setFormData={setFormData}
+              categories={categories}
+              onSubmit={handleModalSubmit}
+              onCancel={() => setModalOpen(false)}
+              submitLabel={editingProduct ? 'Save Modifications' : 'Create Piece'}
+              submitting={modalSubmitting}
+            />
           </div>
         </div>
       )}

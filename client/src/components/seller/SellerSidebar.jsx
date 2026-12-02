@@ -3,17 +3,17 @@ import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Boxes,
+  PlusCircle,
   Tag,
   Receipt,
   BarChart3,
-  Mail,
-  Sliders,
   ShieldCheck,
 } from 'lucide-react';
 
 const LINKS = [
   { to: '/seller-admin', label: 'Executive Dashboard', icon: LayoutDashboard, end: true },
   { to: '/seller-admin/inventory', label: 'Inventory & Stock', icon: Boxes },
+  { to: '/seller-admin/add-item', label: 'Add New Item', icon: PlusCircle },
   { to: '/seller-admin/orders', label: 'Sales & Orders', icon: Receipt },
   { to: '/seller-admin/discounts', label: 'Discount Scheduling', icon: Tag },
   { to: '/seller-admin/reports', label: 'Financial Reports', icon: BarChart3 },

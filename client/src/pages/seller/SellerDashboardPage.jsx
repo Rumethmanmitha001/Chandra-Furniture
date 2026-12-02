@@ -72,12 +72,20 @@ export default function SellerDashboardPage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
-            to="/seller-admin/orders"
+            to="/seller-admin/add-item"
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold shadow-sm transition-all"
           >
             <PlusCircle className="w-4 h-4" />
+            <span>Add New Item</span>
+          </Link>
+
+          <Link
+            to="/seller-admin/orders"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-wood-200 text-charcoal-800 text-xs font-semibold shadow-sm transition-all"
+          >
+            <Receipt className="w-4 h-4 text-wood-600" />
             <span>Record Showroom Sale</span>
           </Link>
 

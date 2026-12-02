@@ -19,6 +19,7 @@ import WishlistPage from './pages/customer/WishlistPage';
 import SellerLoginPage from './pages/seller/SellerLoginPage';
 import SellerDashboardPage from './pages/seller/SellerDashboardPage';
 import SellerInventoryPage from './pages/seller/SellerInventoryPage';
+import SellerAddItemPage from './pages/seller/SellerAddItemPage';
 import SellerDiscountsPage from './pages/seller/SellerDiscountsPage';
 import SellerOrdersPage from './pages/seller/SellerOrdersPage';
 import SellerReportsPage from './pages/seller/SellerReportsPage';
@@ -126,6 +127,7 @@ export default function App() {
         <Route path="/seller-admin" element={<ProtectedSellerLayout />}>
           <Route index element={<SellerDashboardPage />} />
           <Route path="inventory" element={<SellerInventoryPage />} />
+          <Route path="add-item" element={<SellerAddItemPage />} />
           <Route path="discounts" element={<SellerDiscountsPage />} />
           <Route path="orders" element={<SellerOrdersPage />} />
           <Route path="reports" element={<SellerReportsPage />} />

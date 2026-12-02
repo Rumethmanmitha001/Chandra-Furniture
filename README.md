@@ -129,8 +129,8 @@ npm run dev
 ## 4. Seller Portal Credentials & Access
 
 - **Hidden URL**: `http://localhost:5173/seller-admin`
-- **Whitelisted Seller Email**: `seller@chandrafurniture.com`
-- **Whitelisted Seller Phone**: `+94771234567`
+- **Whitelisted Seller Email**: `chandrafurniture55@gmail.com`
+- **Whitelisted Seller Phone**: `+94766851230`
 - **OTP Verification**: Enter the email or phone above. In development mode, the 6-digit OTP is printed directly in the server console and previewed for instant testing. The code expires in 5 minutes and is single-use.
 
 ---
