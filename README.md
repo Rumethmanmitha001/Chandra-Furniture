@@ -135,27 +135,10 @@ npm run dev
 
 ---
 
-## 5. Deployment Guide
-
-### Frontend (Vercel / Netlify)
-1. Push the repository to GitHub.
-2. In Vercel/Netlify, set **Root Directory** to `client`.
-3. Set **Build Command** to `npm run build` and **Output Directory** to `dist`.
-4. Set environment variable `VITE_API_URL` to your live backend URL (e.g. `https://chandra-backend.onrender.com`).
-
-### Backend (Render / Railway)
-1. In Render, create a new **Web Service** connected to your repo.
-2. Set **Root Directory** to `server`.
-3. Set **Build Command** to `npm install && npx prisma db push && node prisma/seed.js`.
-4. Set **Start Command** to `npm start`.
-5. Connect a managed PostgreSQL database (e.g. Render PostgreSQL, Supabase, or Neon) and set `DATABASE_URL` in environment variables.
-
----
-
 ## 6. Implementation Stages Roadmap
 
 - [x] **Stage 1: Project Setup & Database Architecture** (Complete schema, 36+ seeded items, Express API, Vite React frontend, authentication foundations)
-- [ ] **Stage 2: Customer Portal** (Sticky Mega-Menu, Hero Slider, Best-Sellers carousel, Discount popup banner, Category filtering & sorting, Product Details with zoom, About Us timeline, Contact with Google Maps, Floating WhatsApp)
-- [ ] **Stage 3: Seller Portal & Security** (Hidden `/seller-admin`, OTP rate-limited login, Dashboard charts, Inventory management, Discount scheduler, Showroom sales recorder, Financial reports with Excel & PDF exports)
+- [x] **Stage 2: Customer Portal** (Sticky Mega-Menu, Hero Slider, Best-Sellers carousel, Discount popup banner, Category filtering & sorting, Product Details with zoom, About Us timeline, Contact with Google Maps, Floating WhatsApp)
+- [x] **Stage 3: Seller Portal & Security** (Hidden `/seller-admin`, OTP rate-limited login, Dashboard charts, Inventory management, Discount scheduler, Showroom sales recorder, Financial reports with Excel & PDF exports)
 - [ ] **Stage 4: AI Bedroom Set Builder** (Room size, budget & style pickers, visual drag-and-drop / click-to-add, live catalog grounding, set preview collage, discount calculation, share on WhatsApp)
 - [ ] **Stage 5: Polish, Micro-Animations, and Quality Testing** (Framer Motion transitions, skeleton loaders, responsive checks across mobile/tablet/desktop)
