@@ -20,7 +20,7 @@ const SLIDES = [
     tagline: 'Bedroom Sanctuary Suites',
     headline: 'Ethereal Sleep Sanctuaries Handcrafted for Peace',
     subtext:
-      'Floating teak platform beds with integrated ambient lighting and natural organic latex mattresses for unmatched spinal harmony.',
+      'Floating teak and nadun platform beds with integrated ambient lighting and orthopedic pocket-spring mattresses for unmatched spinal harmony.',
     primaryCta: 'Design Your Suite',
     primaryLink: '/bedroom-builder',
     secondaryCta: 'Browse Beds',

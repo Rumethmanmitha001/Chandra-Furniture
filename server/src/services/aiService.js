@@ -70,9 +70,10 @@ export async function getBedroomSetAdvice({
       id: p.id,
       name: p.name,
       category: p.category.name,
-      price: p.price,
-      finalPrice: Math.round(finalPrice),
-      discount: discountPercent > 0 ? `${discountPercent}% OFF` : null,
+      price: p.priceUponRequest ? 'Price upon request' : p.price,
+      finalPrice: p.priceUponRequest ? 'Price upon request' : Math.round(finalPrice),
+      priceUponRequest: Boolean(p.priceUponRequest),
+      discount: !p.priceUponRequest && discountPercent > 0 ? `${discountPercent}% OFF` : null,
       stockQuantity: p.stockQuantity,
       dimensions: p.dimensions,
       material: p.material,
@@ -93,8 +94,8 @@ Your task is to help the customer curate a harmonious bedroom set.
 STRICT CONSTRAINTS (CRITICAL):
 1. You must ONLY recommend products from the provided LIVE CATALOG. Never invent or hallucinate items, dimensions, colors, or prices.
 2. NEVER recommend items with 0 stock.
-3. Always check the customer's budget (${curr}${budget || 5000}) against their current total (${curr}${currentTotal}). Alert them if adding an item exceeds budget or suggest smart alternatives.
-4. Explain WHY the suggested pieces complement each other (e.g., matching teak undertones, balance of open airiness with fluted storage, textural play of bouclé linen with natural wood grain).
+3. Always check the customer's budget (${curr}${budget || 150000}) against their current total (${curr}${currentTotal}). Alert them if adding an item exceeds budget or suggest smart alternatives.
+4. Explain WHY the suggested pieces complement each other (e.g., matching teak, nadun, or burutha undertones, balance of open airiness with fluted storage, or steel and melamine accents).
 5. Address room size compatibility (e.g., in a Small room, advise against oversized 3-door wardrobes and suggest hydraulic storage beds or floating nightstands).
 6. Keep your tone warm, sophisticated, welcoming, and professional.
 `;
@@ -190,7 +191,7 @@ function generateLocalAdvisorResponse({
   customerMessage,
   curr = 'Rs. ',
 }) {
-  const targetBudget = Number(budget) || 4500;
+  const targetBudget = Number(budget) || 150000;
   const remainingBudget = targetBudget - currentTotal;
 
   // Find candidate items that are not yet selected
@@ -270,7 +271,7 @@ function generateLocalAdvisorResponse({
     if (remainingBudget < 0) {
       recommendation += `⚠️ **Budget Note**: Your current selections exceed your preferred budget of ${curr}${targetBudget} by ${curr}${Math.abs(remainingBudget)}. You can swap individual items or proceed with our custom showroom financing discount!`;
     } else {
-      recommendation += `✅ **Budget Health**: You are comfortably within your $${targetBudget} budget with $${remainingBudget} remaining for fine accents!`;
+      recommendation += `✅ **Budget Health**: You are comfortably within your ${curr}${targetBudget} budget with ${curr}${remainingBudget} remaining for fine accents!`;
     }
   }
 

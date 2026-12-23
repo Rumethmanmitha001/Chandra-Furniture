@@ -55,9 +55,8 @@ export default function ContactPage() {
   const rawMapUrl = settings.map_embed_url || '';
   const isEmbeddableMapUrl = rawMapUrl.includes('/maps/embed') || rawMapUrl.includes('output=embed');
   const coords = (settings.map_lat_lng || '').replace(/\s+/g, '');
-  const addressQuery = `${settings.site_name || 'Chandra Furniture'}, ${
-    settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'
-  }`;
+  const addressQuery = `${settings.site_name || 'Chandra Furniture'}, ${settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'
+    }`;
   const mapUrl = isEmbeddableMapUrl
     ? rawMapUrl
     : coords
@@ -84,9 +83,9 @@ export default function ContactPage() {
         <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-950">
           Experience the Furniture in Person
         </h1>
-        <p className="text-xs sm:text-sm text-charcoal-600 font-light">
+        {/*<p className="text-xs sm:text-sm text-charcoal-600 font-light">
           Step into our flagship gallery to touch hand-rubbed timber finishes, inspect joinery, and consult with our interior design architects.
-        </p>
+        </p>*/}
       </div>
 
       {/* Main Grid: Form & Showroom Details */}
@@ -209,7 +208,7 @@ export default function ContactPage() {
           <div className="p-8 rounded-3xl bg-wood-950 text-white shadow-xl space-y-6">
             <div>
               <span className="text-xs uppercase tracking-widest text-brass-400 font-semibold">
-                Showroom Flagship
+                Flagship Showroom
               </span>
               <h3 className="font-serif text-2xl font-bold text-white mt-1">
                 {settings.site_name || 'Chandra Furniture'} — Akuressa
@@ -271,7 +270,7 @@ export default function ContactPage() {
                 <Car className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-white block mb-0.5">Customer Parking</span>
-                  <span>{settings.parking_info || 'Dedicated on-site basement parking & valet available'}</span>
+                  <span>{settings.parking_info || 'Dedicated parking available'}</span>
                 </div>
               </li>
 
@@ -279,7 +278,7 @@ export default function ContactPage() {
                 <Truck className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-white block mb-0.5">Services Provided</span>
-                  <span>Island-wide white glove home delivery, on-site assembly, custom CAD drawings</span>
+                  <span>Delivery can be arranged in service areas, assembly services, custom orders available</span>
                 </div>
               </li>
             </ul>

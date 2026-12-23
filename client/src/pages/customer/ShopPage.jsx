@@ -8,6 +8,8 @@ import { SlidersHorizontal, ArrowUpDown, X, Search } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { formatCurrency } from '../../utils/formatters';
 
+const MAX_PRICE_RANGE = 500000;
+
 export default function ShopPage() {
   const { settings } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,7 +24,7 @@ export default function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
   const [selectedSubcategory, setSelectedSubcategory] = useState(searchParams.get('subcategory') || '');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
-  const [priceRange, setPriceRange] = useState(3500);
+  const [priceRange, setPriceRange] = useState(MAX_PRICE_RANGE);
   const [selectedMaterial, setSelectedMaterial] = useState('');
   const [selectedStyle, setSelectedStyle] = useState('');
   const [selectedRoomSize, setSelectedRoomSize] = useState('');
@@ -61,7 +63,7 @@ export default function ShopPage() {
       if (selectedCategory) params.append('category', selectedCategory);
       if (selectedSubcategory) params.append('subcategory', selectedSubcategory);
       if (searchQuery) params.append('search', searchQuery);
-      if (priceRange < 3500) params.append('maxPrice', priceRange);
+      if (priceRange < MAX_PRICE_RANGE) params.append('maxPrice', priceRange);
       if (selectedMaterial) params.append('material', selectedMaterial);
       if (selectedStyle) params.append('style', selectedStyle);
       if (selectedRoomSize) params.append('roomSize', selectedRoomSize);
@@ -112,7 +114,7 @@ export default function ShopPage() {
     setSelectedCategory('');
     setSelectedSubcategory('');
     setSearchQuery('');
-    setPriceRange(3500);
+    setPriceRange(MAX_PRICE_RANGE);
     setSelectedMaterial('');
     setSelectedStyle('');
     setSelectedRoomSize('');
@@ -133,7 +135,7 @@ export default function ShopPage() {
             : 'Artisanal Furniture Collection'}
         </h1>
         <p className="text-xs sm:text-sm text-charcoal-700/70 mt-1 font-light max-w-2xl">
-          Crafted from seasoned plantation teak, rosewood, and European white oak. Fully backed by our 10-year timber guarantee.
+          Crafted from seasoned plantation teak, Nadun wood, and Burutha. Fully backed by our 10-year timber guarantee.
         </p>
       </div>
 
@@ -174,7 +176,7 @@ export default function ShopPage() {
       </div>
 
       {/* Active Filter Chips */}
-      {(selectedCategory || searchQuery || selectedMaterial || selectedStyle || selectedRoomSize || priceRange < 3500) && (
+      {(selectedCategory || searchQuery || selectedMaterial || selectedStyle || selectedRoomSize || priceRange < MAX_PRICE_RANGE) && (
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <span className="text-xs text-wood-700 font-medium mr-1">Active filters:</span>
           {selectedCategory && (
@@ -209,10 +211,10 @@ export default function ShopPage() {
               </button>
             </span>
           )}
-          {priceRange < 3500 && (
+          {priceRange < MAX_PRICE_RANGE && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs bg-wood-100 text-wood-800 font-medium">
               Max: {formatCurrency(priceRange, settings.currency_symbol)}
-              <button onClick={() => setPriceRange(3500)}>
+              <button onClick={() => setPriceRange(MAX_PRICE_RANGE)}>
                 <X className="w-3 h-3" />
               </button>
             </span>

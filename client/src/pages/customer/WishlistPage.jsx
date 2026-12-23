@@ -9,26 +9,39 @@ export default function WishlistPage() {
   const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
   const { settings } = useSettings();
 
-  const totalValue = wishlist.reduce((acc, item) => acc + (item.finalPrice || item.price || 0), 0);
+  const totalValue = wishlist.reduce(
+    (acc, item) => acc + (item.priceUponRequest ? 0 : item.finalPrice || item.price || 0),
+    0
+  );
 
   const getWhatsAppLink = (product) => {
     const url = `${window.location.origin}/product/${product.slug || product.id}`;
     return buildWhatsAppUrl(
       settings.whatsapp_number,
-      `Hello Chandra Furniture! I have saved "${product.name}" in my wishlist and would like to confirm availability and delivery to my location. Link: ${url}`
+      product.priceUponRequest
+        ? `Hello Chandra Furniture! I saved "${product.name}" in my list and would like to get the price and availability. Link: ${url}`
+        : `Hello Chandra Furniture! I have saved "${product.name}" in my wishlist and would like to confirm availability and delivery to my location. Link: ${url}`
     );
   };
 
   const getFullWishlistWhatsApp = () => {
     const itemsText = wishlist
-      .map((i) => `• ${i.name} (${formatCurrency(i.finalPrice || i.price, settings.currency_symbol)})`)
+      .map(
+        (i) =>
+          `• ${i.name} (${
+            i.priceUponRequest
+              ? 'Price upon request'
+              : formatCurrency(i.finalPrice || i.price, settings.currency_symbol)
+          })`
+      )
       .join('\n');
+    const hasUponRequest = wishlist.some((i) => i.priceUponRequest);
+    const totalLabel = hasUponRequest
+      ? `${formatCurrency(totalValue, settings.currency_symbol)} + items upon request`
+      : formatCurrency(totalValue, settings.currency_symbol);
     return buildWhatsAppUrl(
       settings.whatsapp_number,
-      `Hello Chandra Furniture! I have curated a wishlist of ${wishlist.length} pieces (Total: ${formatCurrency(
-        totalValue,
-        settings.currency_symbol
-      )}):\n\n${itemsText}\n\nPlease let me know package pricing and showroom viewing availability!`
+      `Hello Chandra Furniture! I have curated a wishlist of ${wishlist.length} pieces (Total: ${totalLabel}):\n\n${itemsText}\n\nPlease let me know package pricing and showroom viewing availability!`
     );
   };
 
@@ -140,7 +153,11 @@ export default function WishlistPage() {
 
                   <div className="pt-4 border-t border-wood-100 flex items-center justify-between gap-3">
                     <span className="font-serif text-xl font-bold text-wood-700">
-                      {formatCurrency(item.finalPrice || item.price, settings.currency_symbol)}
+                      {item.priceUponRequest ? (
+                        <span className="text-sm text-teal-800">Price upon request</span>
+                      ) : (
+                        formatCurrency(item.finalPrice || item.price, settings.currency_symbol)
+                      )}
                     </span>
 
                     <div className="flex items-center gap-2">

@@ -185,7 +185,11 @@ export default function SellerAddItemPage() {
                 <p className="text-xs text-charcoal-600 line-clamp-1">{formData.material}</p>
                 <p className="text-[11px] text-wood-800/70 font-mono">{formData.dimensions}</p>
                 <div className="pt-2 border-t border-wood-100 font-serif text-lg font-bold text-charcoal-950">
-                  {formatCurrency(retail, settings.currency_symbol)}
+                  {formData.priceUponRequest ? (
+                    <span className="text-sm text-teal-800 font-semibold">Price upon request</span>
+                  ) : (
+                    formatCurrency(retail, settings.currency_symbol)
+                  )}
                 </div>
               </div>
             </div>

@@ -18,7 +18,7 @@ export default function ProductFilter({
   onResetFilters,
 }) {
   const { settings } = useSettings();
-  const materialsList = ['All', 'Teak', 'Oak', 'Leather', 'Bouclé', 'Velvet', 'Mahogany', 'Marble', 'Latex'];
+  const materialsList = ['All', 'Teak', 'Nadun', 'Burutha', 'Melamine', 'Steel', 'Leather', 'Velvet'];
   const stylesList = ['All', 'Modern', 'Classic', 'Minimalist', 'Rustic'];
   const roomSizesList = ['All', 'Small', 'Medium', 'Large'];
 
@@ -47,11 +47,10 @@ export default function ProductFilter({
         <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
           <button
             onClick={() => onCategoryChange('')}
-            className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              !selectedCategory
+            className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${!selectedCategory
                 ? 'bg-wood-700 text-white font-semibold'
                 : 'text-charcoal-700 hover:bg-wood-100/60'
-            }`}
+              }`}
           >
             All Categories
           </button>
@@ -59,11 +58,10 @@ export default function ProductFilter({
             <button
               key={cat.id}
               onClick={() => onCategoryChange(cat.slug)}
-              className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-between ${
-                selectedCategory === cat.slug
+              className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-between ${selectedCategory === cat.slug
                   ? 'bg-wood-700 text-white font-semibold'
                   : 'text-charcoal-700 hover:bg-wood-100/60'
-              }`}
+                }`}
             >
               <span>{cat.name}</span>
               <span className="text-[10px] opacity-70">
@@ -86,16 +84,16 @@ export default function ProductFilter({
         </div>
         <input
           type="range"
-          min="100"
-          max="3500"
-          step="50"
+          min="1000"
+          max="500000"
+          step="1000"
           value={priceRange}
           onChange={(e) => onPriceChange(Number(e.target.value))}
           className="w-full accent-wood-600 cursor-pointer"
         />
         <div className="flex justify-between text-[11px] text-charcoal-500 font-mono">
-          <span>{formatCurrency(100, settings.currency_symbol)}</span>
-          <span>{formatCurrency(3500, settings.currency_symbol)}+</span>
+          <span>{formatCurrency(1000, settings.currency_symbol)}</span>
+          <span>{formatCurrency(500000, settings.currency_symbol)}+</span>
         </div>
       </div>
 
@@ -109,11 +107,10 @@ export default function ProductFilter({
             <button
               key={st}
               onClick={() => onStyleChange(st === 'All' ? '' : st)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                (selectedStyle === '' && st === 'All') || selectedStyle === st
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${(selectedStyle === '' && st === 'All') || selectedStyle === st
                   ? 'bg-wood-700 text-white shadow-sm'
                   : 'bg-cream-100 text-charcoal-700 hover:bg-wood-100'
-              }`}
+                }`}
             >
               {st}
             </button>
@@ -131,11 +128,10 @@ export default function ProductFilter({
             <button
               key={mat}
               onClick={() => onMaterialChange(mat === 'All' ? '' : mat)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                (selectedMaterial === '' && mat === 'All') || selectedMaterial === mat
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${(selectedMaterial === '' && mat === 'All') || selectedMaterial === mat
                   ? 'bg-wood-700 text-white shadow-sm'
                   : 'bg-cream-100 text-charcoal-700 hover:bg-wood-100'
-              }`}
+                }`}
             >
               {mat}
             </button>
@@ -153,11 +149,10 @@ export default function ProductFilter({
             <button
               key={rs}
               onClick={() => onRoomSizeChange(rs === 'All' ? '' : rs)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                (selectedRoomSize === '' && rs === 'All') || selectedRoomSize === rs
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${(selectedRoomSize === '' && rs === 'All') || selectedRoomSize === rs
                   ? 'bg-wood-700 text-white shadow-sm'
                   : 'bg-cream-100 text-charcoal-700 hover:bg-wood-100'
-              }`}
+                }`}
             >
               {rs}
             </button>

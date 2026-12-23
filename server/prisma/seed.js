@@ -168,8 +168,8 @@ async function main() {
       salesCount: 18
     },
     {
-      name: 'Verona Bouclé 3-Seater Cloud Sofa',
-      slug: 'verona-boucle-3-seater-sofa',
+      name: 'Verona Linen & Nadun 3-Seater Cloud Sofa',
+      slug: 'verona-linen-nadun-3-seater-sofa',
       categorySlug: 'sofas',
       subcategorySlug: '3-seater',
       price: 1680,
@@ -177,7 +177,7 @@ async function main() {
       stockQuantity: 6,
       lowStockThreshold: 3,
       dimensions: 'W 220cm x D 98cm x H 80cm',
-      material: 'Kiln-Dried Hardwood Frame & Textured Cream Bouclé',
+      material: 'Kiln-Dried Nadun Frame & Textured Cream Linen',
       color: 'Warm Ivory',
       style: 'Minimalist',
       roomSize: 'Medium',
@@ -185,7 +185,7 @@ async function main() {
         'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
         'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=1200&q=80'
       ],
-      description: 'Curved silhouette upholstery crafted from Belgian wool-blend bouclé. Deep seating with feather-wrapped down inserts for the quintessential modern European living experience.',
+      description: 'Curved silhouette upholstery crafted from breathable woven linen over a solid Nadun frame. Deep seating with plush cushioned inserts for modern luxury living.',
       isFeatured: true,
       isBestSeller: true,
       salesCount: 24
@@ -258,8 +258,8 @@ async function main() {
       salesCount: 9
     },
     {
-      name: 'Imperial Chester Solid Oak 3-Seater',
-      slug: 'imperial-chester-oak-sofa',
+      name: 'Imperial Chester Solid Burutha 3-Seater',
+      slug: 'imperial-chester-burutha-sofa',
       categorySlug: 'sofas',
       subcategorySlug: '3-seater',
       price: 2190,
@@ -267,7 +267,7 @@ async function main() {
       stockQuantity: 1, // Ultra low stock
       lowStockThreshold: 2,
       dimensions: 'W 235cm x D 100cm x H 78cm',
-      material: 'English Chesterfield Tufting & Solid Smoked Oak',
+      material: 'English Chesterfield Tufting & Solid Burutha',
       color: 'Deep Terracotta',
       style: 'Classic',
       roomSize: 'Large',
@@ -357,7 +357,7 @@ async function main() {
       stockQuantity: 3,
       lowStockThreshold: 2,
       dimensions: 'W 65cm x D 92cm x H 98cm',
-      material: 'A-Grade Seasoned Mahogany with Rattan Weave',
+      material: 'A-Grade Seasoned Nadun with Rattan Weave',
       color: 'Warm Chestnut',
       style: 'Rustic',
       roomSize: 'Medium',
@@ -425,7 +425,7 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'L 218cm x W 196cm x H 115cm (Mattress: 180x200cm)',
-      material: '100% Solid Ceylon Teak & Soft Bouclé Headrest Cushion',
+      material: '100% Solid Ceylon Teak & Soft Linen Headrest Cushion',
       color: 'Golden Teak & Oatmeal',
       style: 'Modern',
       roomSize: 'Large',
@@ -492,8 +492,8 @@ async function main() {
       stockQuantity: 2, // Low stock
       lowStockThreshold: 2,
       dimensions: 'L 225cm x W 240cm (with side wings) x H 88cm',
-      material: 'Solid American White Oak & Natural Matte Finish',
-      color: 'Blonde Oak',
+      material: 'Solid Ceylon Nadun & Natural Matte Finish',
+      color: 'Honey Nadun',
       style: 'Minimalist',
       roomSize: 'Large',
       images: [
@@ -514,7 +514,7 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'L 220cm x W 198cm x H 142cm',
-      material: 'Mahogany Subframe & Luxurious Velvet Fabric',
+      material: 'Burutha Subframe & Luxurious Velvet Fabric',
       color: 'French Navy',
       style: 'Classic',
       roomSize: 'Large',
@@ -595,8 +595,8 @@ async function main() {
       salesCount: 35
     },
     {
-      name: 'Siena Marble & Fluted Wood Round Coffee Table',
-      slug: 'siena-marble-round-coffee-table',
+      name: 'Siena Steel & Fluted Nadun Round Coffee Table',
+      slug: 'siena-steel-nadun-round-coffee-table',
       categorySlug: 'tables',
       subcategorySlug: 'coffee-tables',
       price: 790,
@@ -604,21 +604,21 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'Dia 85cm x H 42cm',
-      material: 'Natural Carrara White Marble & Fluted Teak Pedestal',
-      color: 'White Marble & Teak',
+      material: 'Brushed Powder-Coated Steel & Fluted Nadun Pedestal',
+      color: 'Matte Black Steel & Nadun',
       style: 'Modern',
       roomSize: 'Medium',
       images: [
         'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1200&q=80'
       ],
-      description: 'Honed Carrara marble surface with sealed anti-stain protection mounted atop a solid fluted teak tambour drum base.',
+      description: 'Brushed powder-coated steel tabletop with sealed anti-scratch protection mounted atop a solid fluted Nadun tambour drum base.',
       isFeatured: false,
       isBestSeller: false,
       salesCount: 15
     },
     {
-      name: 'Apex Solid Oak Executive Study Desk',
-      slug: 'apex-solid-oak-study-desk',
+      name: 'Apex Melamine & Steel Executive Study Desk',
+      slug: 'apex-melamine-steel-study-desk',
       categorySlug: 'tables',
       subcategorySlug: 'study-desks',
       price: 1150,
@@ -626,8 +626,8 @@ async function main() {
       stockQuantity: 3,
       lowStockThreshold: 2,
       dimensions: 'L 160cm x W 75cm x H 76cm',
-      material: 'Solid European White Oak with Soft-Close Drawers',
-      color: 'Natural Muted Oak',
+      material: 'High-Pressure Woodgrain Melamine & Powder-Coated Steel Frame',
+      color: 'Walnut Melamine & Matte Steel',
       style: 'Minimalist',
       roomSize: 'Medium',
       images: [
@@ -661,8 +661,8 @@ async function main() {
       salesCount: 28
     },
     {
-      name: 'Château Carved Mahogany 6-Seater Dining Table',
-      slug: 'chateau-carved-mahogany-dining-table',
+      name: 'Château Carved Burutha 6-Seater Dining Table',
+      slug: 'chateau-carved-burutha-dining-table',
       categorySlug: 'tables',
       subcategorySlug: 'dining-tables',
       price: 1650,
@@ -670,7 +670,7 @@ async function main() {
       stockQuantity: 2, // Low stock
       lowStockThreshold: 2,
       dimensions: 'L 200cm x W 95cm x H 77cm',
-      material: 'A-Grade Seasoned Mahogany with Classical Inlay Edge',
+      material: 'A-Grade Seasoned Burutha with Classical Inlay Edge',
       color: 'Antique Cognac',
       style: 'Classic',
       roomSize: 'Large',
@@ -716,8 +716,8 @@ async function main() {
       stockQuantity: 2, // Low stock
       lowStockThreshold: 2,
       dimensions: 'W 200cm x D 65cm x H 220cm',
-      material: 'Fluted Smoked Glass, Anodized Bronze Aluminum & Oak Veneer',
-      color: 'Smoked Bronze & Dark Oak',
+      material: 'Fluted Smoked Glass, Powder-Coated Steel & Melamine Finish',
+      color: 'Smoked Steel & Walnut Melamine',
       style: 'Modern',
       roomSize: 'Large',
       images: [
@@ -782,7 +782,7 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'W 140cm x D 48cm x H 86cm',
-      material: 'Solid Oak Tambour & Brushed Brass Handles',
+      material: 'High-Grade Melamine & Brushed Steel Handles',
       color: 'Matte Charcoal & Brass',
       style: 'Modern',
       roomSize: 'Medium',
@@ -819,8 +819,8 @@ async function main() {
 
     // --- DECOR & MATTRESSES ---
     {
-      name: 'Celeste 7-Zone Orthopedic Natural Latex Mattress (King)',
-      slug: 'celeste-7-zone-orthopedic-latex-mattress-king',
+      name: 'Celeste 7-Zone Orthopedic Pocket-Spring Mattress (King)',
+      slug: 'celeste-7-zone-orthopedic-mattress-king',
       categorySlug: 'decor-mattresses',
       subcategorySlug: 'mattresses',
       price: 1250,
@@ -828,14 +828,14 @@ async function main() {
       stockQuantity: 7,
       lowStockThreshold: 3,
       dimensions: 'L 200cm x W 180cm x Thickness 28cm',
-      material: '100% Sri Lankan Natural Organic Latex & Pocket Springs & Bamboo Cover',
+      material: '7-Zone High-Density Orthopedic Foam & Pocket Springs & Bamboo Cover',
       color: 'Pure White & Eco Bamboo Green',
       style: 'Modern',
       roomSize: 'Any',
       images: [
         'https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&fit=crop&w=1200&q=80'
       ],
-      description: 'Clinically calibrated 7 spinal alignment zones. Natural hypoallergenic organic latex naturally dissipates tropical heat while independent pocket springs isolate motion.',
+      description: 'Clinically calibrated 7 spinal alignment zones. Breathable high-density orthopedic cushioning naturally dissipates tropical heat while independent pocket springs isolate motion.',
       isFeatured: true,
       isBestSeller: true,
       salesCount: 42
@@ -916,8 +916,8 @@ async function main() {
       stockQuantity: 5,
       lowStockThreshold: 2,
       dimensions: 'Base Dia 30cm x H 155cm',
-      material: 'Solid Brass Stem & Heavy Marble Weighted Base',
-      color: 'Brushed Brass & Black Nero Marble',
+      material: 'Brushed Steel Stem & Heavy Powder-Coated Steel Weighted Base',
+      color: 'Brushed Steel & Matte Black',
       style: 'Modern',
       roomSize: 'Small',
       images: [
@@ -1066,7 +1066,7 @@ async function main() {
       paymentMethod: 'CASH',
       daysAgo: 7,
       items: [
-        { prodIndex: 1, qty: 1 },  // Verona Bouclé ($1680, cost $980)
+        { prodIndex: 1, qty: 1 },  // Verona Linen & Nadun ($1680, cost $980)
         { prodIndex: 32, qty: 2 }  // Solari Ceramic Lamp ($195x2 = $390, cost $95x2=$190)
       ]
     },
@@ -1160,7 +1160,7 @@ async function main() {
         email: 'sachini.w@gmail.com',
         phone: '+94712398471',
         subject: 'Showroom Visit & Fabric Swatches',
-        message: 'Hi Chandra team, I would like to visit this Saturday to see the Verona Bouclé 3-Seater Sofa and inspect fabric swatches in person.',
+        message: 'Hi Chandra team, I would like to visit this Saturday to see the Verona Linen & Nadun 3-Seater Sofa and inspect fabric swatches in person.',
         productId: createdProducts[1].id,
         status: 'CONTACTED',
         createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000)

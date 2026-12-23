@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Heart,
+  Bookmark,
   MessageCircle,
   Sparkles,
   ShieldCheck,
@@ -96,13 +97,13 @@ export default function ProductDetailPage() {
 
   // WhatsApp pre-filled enquiry URL
   const currentUrl = window.location.href;
-  const whatsappUrl = buildWhatsAppUrl(
-    settings.whatsapp_number,
-    `Hello Chandra Furniture! I am interested in ordering/inquiring about: "${product.name}" (Price: ${formatCurrency(
-      product.finalPrice || product.price,
-      settings.currency_symbol
-    )}). Product Link: ${currentUrl}`
-  );
+  const whatsappMessage = product.priceUponRequest
+    ? `Hello Chandra Furniture! I would like to get the price and availability for: "${product.name}". Product Link: ${currentUrl}`
+    : `Hello Chandra Furniture! I am interested in ordering/inquiring about: "${product.name}" (Price: ${formatCurrency(
+        product.finalPrice || product.price,
+        settings.currency_symbol
+      )}). Product Link: ${currentUrl}`;
+  const whatsappUrl = buildWhatsAppUrl(settings.whatsapp_number, whatsappMessage);
 
   return (
     <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
@@ -176,7 +177,16 @@ export default function ProductDetailPage() {
 
           {/* Price Box */}
           <div className="p-5 rounded-2xl bg-cream-100/70 border border-wood-200/60 flex items-baseline gap-4">
-            {product.hasDiscount ? (
+            {product.priceUponRequest ? (
+              <div>
+                <span className="font-serif text-2xl sm:text-3xl font-bold text-charcoal-950 block">
+                  Price upon request
+                </span>
+                <span className="text-xs text-charcoal-600 mt-0.5 block">
+                  Message us on WhatsApp for current showroom pricing and custom options.
+                </span>
+              </div>
+            ) : product.hasDiscount ? (
               <>
                 <span className="font-serif text-3xl sm:text-4xl font-bold text-wood-700">
                   {formatCurrency(product.finalPrice, settings.currency_symbol)}
@@ -241,31 +251,57 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            {/* Primary: Enquire on WhatsApp */}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm tracking-wide shadow-lg hover:shadow-emerald-600/30 transition-all duration-300 active:scale-98"
-            >
-              <MessageCircle className="w-5 h-5 fill-current" />
-              <span>Enquire on WhatsApp</span>
-            </a>
+          {product.priceUponRequest ? (
+            <div className="flex flex-col gap-3 pt-4">
+              <button
+                onClick={() => toggleWishlist(product)}
+                className={`w-full py-3.5 px-6 rounded-full border flex items-center justify-center gap-2.5 text-sm font-semibold transition-all ${
+                  isFavorited
+                    ? 'bg-charcoal-900 text-white border-charcoal-900 shadow-sm'
+                    : 'bg-white hover:bg-cream-100 border-charcoal-800 text-charcoal-900'
+                }`}
+              >
+                <Bookmark className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
+                <span>{isFavorited ? 'Saved in list' : 'Add to saved list'}</span>
+              </button>
 
-            {/* Secondary: Wishlist Toggle */}
-            <button
-              onClick={() => toggleWishlist(product)}
-              className={`px-5 py-4 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
-                isFavorited
-                  ? 'bg-terracotta-500 text-white border-terracotta-500 shadow-md'
-                  : 'bg-white hover:bg-wood-100/60 border-wood-200 text-charcoal-800'
-              }`}
-            >
-              <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
-              <span>{isFavorited ? 'Saved in Wishlist' : 'Add to Wishlist'}</span>
-            </button>
-          </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-6 rounded-full bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition-all duration-300"
+              >
+                <MessageCircle className="w-5 h-5" />
+                <span>Get the price on WhatsApp</span>
+              </a>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+              {/* Primary: Enquire on WhatsApp */}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm tracking-wide shadow-lg hover:shadow-emerald-600/30 transition-all duration-300 active:scale-98"
+              >
+                <MessageCircle className="w-5 h-5 fill-current" />
+                <span>Enquire on WhatsApp</span>
+              </a>
+
+              {/* Secondary: Wishlist Toggle */}
+              <button
+                onClick={() => toggleWishlist(product)}
+                className={`px-5 py-4 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
+                  isFavorited
+                    ? 'bg-terracotta-500 text-white border-terracotta-500 shadow-md'
+                    : 'bg-white hover:bg-wood-100/60 border-wood-200 text-charcoal-800'
+                }`}
+              >
+                <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
+                <span>{isFavorited ? 'Saved in Wishlist' : 'Add to Wishlist'}</span>
+              </button>
+            </div>
+          )}
 
           {/* Showroom Perks */}
           <div className="p-4 rounded-2xl bg-wood-50 border border-wood-200/60 flex items-center justify-between text-xs text-wood-800">

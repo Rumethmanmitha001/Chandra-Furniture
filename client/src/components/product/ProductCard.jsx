@@ -28,7 +28,9 @@ export default function ProductCard({ product }) {
   const productUrl = `${window.location.origin}/product/${product.slug || product.id}`;
   const whatsappLink = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Hello Chandra Furniture! I would like to enquire about availability, customization, and pricing for: "${product.name}" (${productUrl})`
+    product.priceUponRequest
+      ? `Hello Chandra Furniture! Could you please share the price and availability for: "${product.name}"? (${productUrl})`
+      : `Hello Chandra Furniture! I would like to enquire about availability, customization, and pricing for: "${product.name}" (${productUrl})`
   );
 
   // Stock badge determination
@@ -115,7 +117,11 @@ export default function ProductCard({ product }) {
         <div className="mt-5 pt-4 border-t border-wood-100 flex items-center justify-between gap-3">
           {/* Price */}
           <div className="flex flex-col">
-            {product.hasDiscount ? (
+            {product.priceUponRequest ? (
+              <span className="font-serif text-sm font-semibold text-teal-800">
+                Price upon request
+              </span>
+            ) : product.hasDiscount ? (
               <>
                 <span className="text-xs text-charcoal-400 line-through">
                   {formatCurrency(product.price, settings.currency_symbol)}
@@ -137,9 +143,13 @@ export default function ProductCard({ product }) {
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Enquire on WhatsApp about ${product.name}`}
-              className="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 transition-all duration-200"
-              title="Quick WhatsApp Enquiry"
+              aria-label={
+                product.priceUponRequest
+                  ? `Get the price on WhatsApp for ${product.name}`
+                  : `Enquire on WhatsApp about ${product.name}`
+              }
+              className="p-2.5 rounded-xl bg-teal-50 hover:bg-teal-700 text-teal-700 hover:text-white border border-teal-200 hover:border-teal-700 transition-all duration-200"
+              title={product.priceUponRequest ? 'Get the price on WhatsApp' : 'Quick WhatsApp Enquiry'}
             >
               <MessageCircle className="w-4 h-4 fill-current" />
             </a>

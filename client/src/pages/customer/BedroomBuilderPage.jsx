@@ -26,7 +26,7 @@ export default function BedroomBuilderPage() {
   const [searchParams] = useSearchParams();
 
   // User Preferences
-  const [budget, setBudget] = useState(5000);
+  const [budget, setBudget] = useState(150000);
   const [roomSize, setRoomSize] = useState('Medium');
   const [style, setStyle] = useState('Modern');
   const [colorPreference, setColorPreference] = useState('Warm Earthy Teak');
@@ -193,7 +193,14 @@ export default function BedroomBuilderPage() {
   // WhatsApp Share
   const handleShareWhatsApp = () => {
     const itemsList = selectedItems
-      .map((i) => `• ${i.name} (${formatCurrency(i.price, settings.currency_symbol)}) x ${i.quantity || 1}`)
+      .map(
+        (i) =>
+          `• ${i.name} (${
+            i.priceUponRequest
+              ? 'Price upon request'
+              : formatCurrency(i.price, settings.currency_symbol)
+          }) x ${i.quantity || 1}`
+      )
       .join('\n');
     const url = buildWhatsAppUrl(
       settings.whatsapp_number,
@@ -281,16 +288,16 @@ export default function BedroomBuilderPage() {
           </div>
           <input
             type="range"
-            min="2000"
-            max="10000"
-            step="100"
+            min="1000"
+            max="500000"
+            step="1000"
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
             className="w-full accent-wood-600 cursor-pointer"
           />
           <div className="flex justify-between text-[10px] text-charcoal-500 font-mono">
-            <span>{formatCurrency(2000, settings.currency_symbol)}</span>
-            <span>{formatCurrency(10000, settings.currency_symbol)}</span>
+            <span>{formatCurrency(1000, settings.currency_symbol)}</span>
+            <span>{formatCurrency(500000, settings.currency_symbol)}</span>
           </div>
         </div>
 
@@ -344,10 +351,10 @@ export default function BedroomBuilderPage() {
             className="w-full p-2.5 rounded-xl bg-cream-50 border border-wood-200 text-xs font-medium text-charcoal-900 focus:outline-none focus:ring-2 focus:ring-wood-500"
           >
             <option value="Warm Earthy Teak">Warm Earthy Teak</option>
-            <option value="Blonde Natural Oak">Blonde Natural Oak</option>
-            <option value="Ivory Bouclé & Neutral">Ivory Bouclé & Neutral</option>
+            <option value="Honey Natural Nadun">Honey Natural Nadun</option>
+            <option value="Rich Burutha & Steel">Rich Burutha &amp; Steel</option>
+            <option value="Matte Melamine & Neutral">Matte Melamine &amp; Neutral</option>
             <option value="Emerald Forest Velvet">Emerald Forest Velvet</option>
-            <option value="Smoked Charcoal Ash">Smoked Charcoal Ash</option>
           </select>
         </div>
       </div>
@@ -444,7 +451,9 @@ export default function BedroomBuilderPage() {
                           {item.name}
                         </span>
                         <span className="text-xs font-bold font-serif">
-                          {formatCurrency(item.price, settings.currency_symbol)}
+                          {item.priceUponRequest
+                            ? 'Price upon request'
+                            : formatCurrency(item.price, settings.currency_symbol)}
                         </span>
                       </div>
                     </div>
@@ -634,7 +643,9 @@ export default function BedroomBuilderPage() {
                     <h4 className="font-serif text-sm font-bold text-charcoal-900 line-clamp-1">{item.name}</h4>
                     <p className="text-[11px] text-charcoal-600 font-light line-clamp-1">{item.material}</p>
                     <p className="text-[11px] text-wood-700 font-serif font-bold">
-                      {formatCurrency(item.price, settings.currency_symbol)}
+                      {item.priceUponRequest
+                        ? 'Price upon request'
+                        : formatCurrency(item.price, settings.currency_symbol)}
                     </p>
                   </div>
 

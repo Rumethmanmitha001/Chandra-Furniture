@@ -4,45 +4,45 @@ import { useSettings } from '../../context/SettingsContext';
 
 const TIMELINE = [
   {
-    year: '1984',
-    title: 'The Artisanal Workshop',
-    desc: 'Founded by master woodwright Chandra Perera in Moratuwa with three wood-turners, hand-planing local Ceylon teak into bespoke colonial reproduction armoires.',
+    year: '1975',
+    title: 'Furniture Shop ',
+    desc: 'Founded by master woodwright J.G. Indrapala in Akuressa with three wood-turners, hand-crafting local Ceylon teak wood furniture .',
   },
   {
-    year: '1998',
-    title: 'Precision Kiln Facilities',
-    desc: 'Introduced computer-regulated dehumidification kilns, establishing an industry benchmark for moisture-calibrated wood stability in tropical coastal humidity.',
+    year: '2005',
+    title: 'modify the Shop',
+    desc: 'Introduced Modern cutting machines, Modern designs, Establishing an industry benchmark for  wood  stability in tropical coastal humidity.',
   },
   {
-    year: '2012',
-    title: 'Contemporary Flagship Launch',
-    desc: 'Opened our flagship showroom at No. 89, Deniyaya Road, Akuressa, harmonizing classic solid hardwoods with minimalist Scandinavian lines and Tuscan leather.',
+    year: '2019',
+    title: 'New Flagship Showroom opened',
+    desc: 'Opened our flagship showroom at No. 89, Deniyaya Road, Akuressa, harmonizing classic solid hardwoods with modern designs.',
   },
   {
-    year: '2026',
-    title: 'Intelligent Suite Studio (AI)',
-    desc: 'Pioneered Sri Lanka’s first live-grounded AI Bedroom Set Customizer, connecting bespoke master carpentry with intelligent architectural planning.',
+    year: '2027',
+    title: 'New flagship showroom opened at Poramba',
+    desc: 'Opened our second flagship showroom at Deniyaya Road, Poramba, Akuressa, harmonizing classic solid hardwoods with modern designs.',
   },
 ];
 
 const TEAM = [
   {
-    name: 'Chandra Perera',
-    role: 'Founder & Master Timber Guildsman',
+    name: 'J.G. Indrapala',
+    role: 'Founder',
     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    bio: 'Over 40 years devoted to wood selection, grain symmetry, and hand-rubbed wax finishes.',
+    bio: 'Over 50 years devoted to wood selection, grain symmetry, and hand-rubbed wax finishes.',
   },
   {
-    name: 'Dilki Perera-Alwis',
-    role: 'Head of Contemporary Architecture',
+    name: 'J.G. Prasad Chandralal',
+    role: 'CEO',
     image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
     bio: 'Trained at the Architectural Association London, translating European silhouettes into tropical hardwoods.',
   },
   {
-    name: 'Kithsiri Mendis',
-    role: 'Master of Joinery & Carving',
+    name: 'J.G. Rumeth Manmitha',
+    role: 'Manager',
     image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    bio: 'Heads our 35-person master guild specializing in blind dovetails and floating headboard joinery.',
+    bio: 'Heads our master guild specializing in blind dovetails and floating headboard joinery.',
   },
 ];
 
@@ -68,7 +68,7 @@ export default function AboutPage() {
 
           <div className="pt-2 grid grid-cols-3 gap-6 border-t border-wood-200">
             <div>
-              <span className="font-serif text-3xl font-bold text-wood-700">40+</span>
+              <span className="font-serif text-3xl font-bold text-wood-700">50+</span>
               <span className="text-xs text-charcoal-600 block mt-0.5">Years of Craft</span>
             </div>
             <div>

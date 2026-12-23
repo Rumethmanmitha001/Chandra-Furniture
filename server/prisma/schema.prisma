@@ -52,6 +52,7 @@ model Product {
   slug               String            @unique
   description        String
   price              Float
+  priceUponRequest   Boolean           @default(false)
   costPrice          Float             // For COGS and profit reporting
   stockQuantity      Int               @default(0)
   lowStockThreshold  Int               @default(3) // Threshold for alerts

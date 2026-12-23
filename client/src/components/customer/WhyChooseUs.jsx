@@ -28,9 +28,9 @@ const REASONS = [
   },
   {
     icon: Award,
-    title: 'Full-Grain Italian Leather & Bouclé',
+    title: 'Teak, Nadun, Burutha, Steel & Melamine',
     description:
-      'Upholstered using spill-resistant Tuscan top-grain leathers and textured Belgian wool-blend bouclés engineered to age into a rich natural patina.',
+      'Crafted across Sri Lankan hardwoods like Teak, Nadun and Burutha alongside precision-engineered steel frames, durable melamine finishes, and full-grain leather.',
   },
   {
     icon: Sparkles,

@@ -16,9 +16,9 @@ export default function SellerNavbar() {
     <header className="h-16 bg-charcoal-950 text-white border-b border-white/10 px-6 flex items-center justify-between sticky top-0 z-30">
       {/* Brand & Portal Label */}
       <div className="flex items-center gap-3">
-        <span className="font-serif text-xl font-bold tracking-wider text-white">CHANDRA</span>
+        <span className="font-serif text-xl font-bold tracking-wider text-white">Chandra Furniture</span>
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-wood-700 text-cream-100 border border-wood-600">
-          Seller Concierge Admin
+          Seller Admin
         </span>
       </div>
 
@@ -41,7 +41,7 @@ export default function SellerNavbar() {
           </div>
           <div className="hidden md:block">
             <span className="block font-medium text-white leading-tight">
-              {seller?.name || 'Chandra Perera'}
+              {seller?.name || 'Rumeth Manmitha'}
             </span>
             <span className="text-[10px] text-cream-400/60 block">{seller?.email}</span>
           </div>

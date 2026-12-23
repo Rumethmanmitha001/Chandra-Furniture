@@ -13,7 +13,7 @@ const TESTIMONIALS = [
   {
     name: 'Dilshan & Anoma Peiris',
     location: 'Mount Lavinia, Western Province',
-    item: 'Aurelia Floating Teak King Bed & Celeste Latex Mattress',
+    item: 'Aurelia Floating Teak King Bed & Celeste Orthopedic Mattress',
     rating: 5,
     text:
       'We used the AI Bedroom Set Builder to match our bedroom dimensions and budget. The resulting combination of the floating teak platform and warm ambient lighting feels like a 5-star boutique retreat in Bali every single evening.',

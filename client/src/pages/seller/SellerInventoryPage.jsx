@@ -125,6 +125,7 @@ export default function SellerInventoryPage() {
       categoryId: p.categoryId,
       subcategoryId: p.subcategoryId || '',
       isFeatured: Boolean(p.isFeatured),
+      priceUponRequest: Boolean(p.priceUponRequest),
       images: Array.isArray(imgs) ? imgs : [imgs],
     });
     setModalOpen(true);
@@ -284,7 +285,13 @@ export default function SellerInventoryPage() {
 
                     {/* Retail Price */}
                     <td className="py-3 px-4 font-serif font-bold text-charcoal-950">
-                      {formatCurrency(p.price, settings.currency_symbol)}
+                      {p.priceUponRequest ? (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-sans font-bold uppercase bg-teal-50 text-teal-800 border border-teal-200">
+                          Upon Request
+                        </span>
+                      ) : (
+                        formatCurrency(p.price, settings.currency_symbol)
+                      )}
                     </td>
 
                     {/* Cost Price */}

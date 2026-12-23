@@ -22,6 +22,7 @@ export function getInitialProductForm(defaultCategoryId = '') {
     categoryId: defaultCategoryId,
     subcategoryId: '',
     isFeatured: false,
+    priceUponRequest: false,
     images: [DEFAULT_PRODUCT_IMAGE],
   };
 }
@@ -196,36 +197,58 @@ export default function ProductForm({
         </div>
       </div>
 
+      <div className="p-3.5 rounded-xl bg-amber-50/70 border border-wood-200 flex items-center justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold text-charcoal-900 block">
+            Price Upon Request
+          </span>
+          <span className="text-[11px] text-charcoal-600">
+            Hide numeric price on the storefront and show &ldquo;Price upon request&rdquo; with a WhatsApp quote button.
+          </span>
+        </div>
+        <label className="inline-flex items-center gap-2 cursor-pointer select-none flex-shrink-0">
+          <input
+            type="checkbox"
+            checked={Boolean(formData.priceUponRequest)}
+            onChange={(e) => setFormData({ ...formData, priceUponRequest: e.target.checked })}
+            className="w-4 h-4 rounded border-wood-300 text-wood-700 focus:ring-wood-500"
+          />
+          <span className="text-xs font-semibold text-wood-800">
+            {formData.priceUponRequest ? 'Enabled' : 'Disabled'}
+          </span>
+        </label>
+      </div>
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
           <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-            Retail Price ({currency}) *
+            Retail Price ({currency}) {!formData.priceUponRequest && '*'}
           </label>
           <input
             type="number"
-            required
+            required={!formData.priceUponRequest}
             min="0"
             step="0.01"
             value={formData.price}
             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
             className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-serif font-bold"
-            placeholder="0"
+            placeholder={formData.priceUponRequest ? 'Optional' : '0'}
           />
         </div>
 
         <div>
           <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-            Cost Price ({currency}) *
+            Cost Price ({currency}) {!formData.priceUponRequest && '*'}
           </label>
           <input
             type="number"
-            required
+            required={!formData.priceUponRequest}
             min="0"
             step="0.01"
             value={formData.costPrice}
             onChange={(e) => setFormData({ ...formData, costPrice: e.target.value })}
             className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-mono"
-            placeholder="0"
+            placeholder={formData.priceUponRequest ? 'Optional' : '0'}
           />
         </div>
 

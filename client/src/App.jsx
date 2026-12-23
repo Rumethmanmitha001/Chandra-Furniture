@@ -20,6 +20,7 @@ import SellerLoginPage from './pages/seller/SellerLoginPage';
 import SellerDashboardPage from './pages/seller/SellerDashboardPage';
 import SellerInventoryPage from './pages/seller/SellerInventoryPage';
 import SellerAddItemPage from './pages/seller/SellerAddItemPage';
+import SellerPricesPage from './pages/seller/SellerPricesPage';
 import SellerDiscountsPage from './pages/seller/SellerDiscountsPage';
 import SellerOrdersPage from './pages/seller/SellerOrdersPage';
 import SellerReportsPage from './pages/seller/SellerReportsPage';
@@ -128,6 +129,7 @@ export default function App() {
           <Route index element={<SellerDashboardPage />} />
           <Route path="inventory" element={<SellerInventoryPage />} />
           <Route path="add-item" element={<SellerAddItemPage />} />
+          <Route path="prices" element={<SellerPricesPage />} />
           <Route path="discounts" element={<SellerDiscountsPage />} />
           <Route path="orders" element={<SellerOrdersPage />} />
           <Route path="reports" element={<SellerReportsPage />} />

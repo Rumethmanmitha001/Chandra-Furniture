@@ -8,7 +8,7 @@ const router = Router();
 router.post('/bedroom-advisor', async (req, res, next) => {
   try {
     const {
-      budget = 4500,
+      budget = 150000,
       roomSize = 'Medium',
       style = 'Modern',
       colorPreference = 'Warm Earthy',

@@ -24,29 +24,31 @@ async function attachDiscountsToProducts(products) {
       images = [product.images];
     }
 
-    // Check discount applicability
+    // Check discount applicability (skip discounts for price-upon-request items)
     let appliedDiscount = null;
     let finalPrice = product.price;
 
-    for (const d of activeDiscounts) {
-      let matches = false;
-      if (d.appliesTo === 'ALL') matches = true;
-      else if (d.appliesTo === 'CATEGORY' && d.targetCategoryId === product.categoryId) matches = true;
-      else if (d.appliesTo === 'PRODUCT') {
-        try {
-          const ids = JSON.parse(d.targetProductIds || '[]');
-          if (ids.includes(product.id)) matches = true;
-        } catch (e) {}
-      }
-
-      if (matches) {
-        appliedDiscount = d;
-        if (d.discountType === 'PERCENTAGE') {
-          finalPrice = Math.round(product.price * (1 - d.value / 100));
-        } else {
-          finalPrice = Math.max(0, Math.round(product.price - d.value));
+    if (!product.priceUponRequest) {
+      for (const d of activeDiscounts) {
+        let matches = false;
+        if (d.appliesTo === 'ALL') matches = true;
+        else if (d.appliesTo === 'CATEGORY' && d.targetCategoryId === product.categoryId) matches = true;
+        else if (d.appliesTo === 'PRODUCT') {
+          try {
+            const ids = JSON.parse(d.targetProductIds || '[]');
+            if (ids.includes(product.id)) matches = true;
+          } catch (e) {}
         }
-        break; // Take primary discount
+
+        if (matches) {
+          appliedDiscount = d;
+          if (d.discountType === 'PERCENTAGE') {
+            finalPrice = Math.round(product.price * (1 - d.value / 100));
+          } else {
+            finalPrice = Math.max(0, Math.round(product.price - d.value));
+          }
+          break; // Take primary discount
+        }
       }
     }
 
@@ -312,6 +314,7 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
       name,
       description,
       price,
+      priceUponRequest = false,
       costPrice,
       stockQuantity,
       lowStockThreshold = 3,
@@ -326,10 +329,15 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
       isFeatured = false,
     } = req.body;
 
-    if (!name || !price || !categoryId) {
+    const isUponRequest = Boolean(priceUponRequest);
+    const parsedPrice = price !== undefined && price !== '' ? parseFloat(price) : 0;
+
+    if (!name || !categoryId || (!isUponRequest && (!Number.isFinite(parsedPrice) || parsedPrice <= 0))) {
       return res.status(400).json({
         success: false,
-        error: 'Name, retail price, and category are required.',
+        error: isUponRequest
+          ? 'Name and category are required.'
+          : 'Name, retail price, and category are required.',
       });
     }
 
@@ -340,13 +348,18 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
       .replace(/(^-|-$)+/g, '');
     const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
 
+    const safePrice = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
+    const parsedCost =
+      costPrice !== undefined && costPrice !== '' ? parseFloat(costPrice) : safePrice * 0.6;
+
     const newProduct = await prisma.product.create({
       data: {
         name,
         slug,
         description: description || name,
-        price: parseFloat(price),
-        costPrice: parseFloat(costPrice || price * 0.6),
+        price: safePrice,
+        priceUponRequest: isUponRequest,
+        costPrice: Number.isFinite(parsedCost) && parsedCost >= 0 ? parsedCost : 0,
         stockQuantity: parseInt(stockQuantity || 0, 10),
         lowStockThreshold: parseInt(lowStockThreshold || 3, 10),
         dimensions: dimensions || 'Custom Showroom Specifications',
@@ -376,6 +389,7 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
       name,
       description,
       price,
+      priceUponRequest,
       costPrice,
       stockQuantity,
       lowStockThreshold,
@@ -396,8 +410,9 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
       data: {
         ...(name && { name }),
         ...(description !== undefined && { description }),
-        ...(price !== undefined && { price: parseFloat(price) }),
-        ...(costPrice !== undefined && { costPrice: parseFloat(costPrice) }),
+        ...(price !== undefined && price !== '' && { price: parseFloat(price) }),
+        ...(priceUponRequest !== undefined && { priceUponRequest: Boolean(priceUponRequest) }),
+        ...(costPrice !== undefined && costPrice !== '' && { costPrice: parseFloat(costPrice) }),
         ...(stockQuantity !== undefined && { stockQuantity: parseInt(stockQuantity, 10) }),
         ...(lowStockThreshold !== undefined && {
           lowStockThreshold: parseInt(lowStockThreshold, 10),
@@ -467,6 +482,64 @@ router.post('/seller/bulk-stock', requireSellerAuth, async (req, res, next) => {
     }
 
     res.json({ success: true, data: results });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/products/seller/bulk-prices - Bulk retail & cost price updates
+router.post('/seller/bulk-prices', requireSellerAuth, async (req, res, next) => {
+  try {
+    const { updates } = req.body; // array of { id, price, costPrice? }
+
+    if (!Array.isArray(updates) || updates.length === 0) {
+      return res.status(400).json({ success: false, error: 'At least one price update is required' });
+    }
+
+    const sanitized = [];
+    for (const item of updates) {
+      if (!item?.id) {
+        return res.status(400).json({ success: false, error: 'Each update must include product id' });
+      }
+      const data = {};
+      if (item.price !== undefined && item.price !== '') {
+        const parsedPrice = parseFloat(item.price);
+        if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+          return res.status(400).json({ success: false, error: 'Retail price must be a valid non-negative number' });
+        }
+        data.price = parsedPrice;
+      }
+      if (item.costPrice !== undefined && item.costPrice !== '') {
+        const parsedCost = parseFloat(item.costPrice);
+        if (!Number.isFinite(parsedCost) || parsedCost < 0) {
+          return res.status(400).json({ success: false, error: 'Cost price must be a valid non-negative number' });
+        }
+        data.costPrice = parsedCost;
+      }
+      if (item.priceUponRequest !== undefined) {
+        data.priceUponRequest = Boolean(item.priceUponRequest);
+      }
+      if (Object.keys(data).length === 0) {
+        return res.status(400).json({ success: false, error: 'No valid price fields supplied for update' });
+      }
+      sanitized.push({ id: item.id, data });
+    }
+
+    const results = await prisma.$transaction(
+      sanitized.map((entry) =>
+        prisma.product.update({
+          where: { id: entry.id },
+          data: entry.data,
+          select: { id: true, price: true, costPrice: true, priceUponRequest: true },
+        })
+      )
+    );
+
+    res.json({
+      success: true,
+      message: `Updated prices for ${results.length} item(s).`,
+      data: results,
+    });
   } catch (error) {
     next(error);
   }

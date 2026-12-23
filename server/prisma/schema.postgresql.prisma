@@ -53,6 +53,7 @@ model Product {
   slug               String            @unique
   description        String
   price              Float
+  priceUponRequest   Boolean           @default(false)
   costPrice          Float
   stockQuantity      Int               @default(0)
   lowStockThreshold  Int               @default(3)
