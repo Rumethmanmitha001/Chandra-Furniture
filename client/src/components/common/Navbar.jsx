@@ -6,9 +6,6 @@ import {
   Menu,
   X,
   ChevronDown,
-  Phone,
-  Mail,
-  MapPin,
   Sparkles,
   Tag,
   ArrowRight,
@@ -73,52 +70,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full transition-all duration-300">
-      {/* 1. TOP ANNOUNCEMENT / CONTACT BAR */}
-      <div className="bg-charcoal-950 text-cream-200 text-xs py-2 px-4 border-b border-white/5">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          {/* Showroom Details */}
-          <div className="hidden sm:flex items-center gap-6">
-            <a
-              href={`tel:${(settings.phone_number || '+94 71 518 1850').replace(/\s+/g, '')}`}
-              className="flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-wood-400" />
-              <span>{settings.phone_number || '+94 71 518 1850'}</span>
-            </a>
-            <a
-              href={`mailto:${settings.email || 'chandrafurniture55@gmail.com'}`}
-              className="flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-wood-400" />
-              <span>{settings.email || 'chandrafurniture55@gmail.com'}</span>
-            </a>
-            <div className="hidden lg:flex items-center gap-1.5 text-cream-300/70">
-              <MapPin className="w-3.5 h-3.5 text-wood-400" />
-              <span className="truncate max-w-xs">
-                {settings.address || 'No. 89, Deniyaya Road, Akuressa, Southern Province, Sri Lanka'}
-              </span>
-            </div>
-          </div>
-
-          {/* Quick Notice & WhatsApp */}
-          <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4">
-            <span className="text-brass-400 font-medium tracking-wide flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> {settings.warranty_years || '10'}-Year Showroom Woodcraft Guarantee
-            </span>
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Us</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. MAIN NAVIGATION BAR */}
+      {/* MAIN NAVIGATION BAR */}
       <nav
         className={`w-full transition-all duration-300 ${isScrolled
           ? 'bg-cream-50/95 backdrop-blur-md shadow-md py-3.5 border-b border-wood-200/50'

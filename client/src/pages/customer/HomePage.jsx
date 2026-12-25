@@ -3,7 +3,9 @@ import HeroSlider from '../../components/customer/HeroSlider';
 import CategoryGrid from '../../components/customer/CategoryGrid';
 import BestSellersCarousel from '../../components/customer/BestSellersCarousel';
 import WhyChooseUs from '../../components/customer/WhyChooseUs';
-import TestimonialsSlider from '../../components/customer/TestimonialsSlider';
+import ShowroomCards from '../../components/customer/ShowroomCards';
+import VideoShowcase from '../../components/customer/VideoShowcase';
+import AnimatedStats from '../../components/customer/AnimatedStats';
 
 export default function HomePage() {
   return (
@@ -14,14 +16,20 @@ export default function HomePage() {
       {/* 2. Featured Category Domain Tiles */}
       <CategoryGrid />
 
-      {/* 3. Live Sales-Data Driven Best Sellers */}
+      {/* 3. Animated Company Statistics */}
+      <AnimatedStats />
+
+      {/* 4. Live Sales-Data Driven Best Sellers */}
       <BestSellersCarousel />
 
-      {/* 4. Why Choose Us (Craft, Timber, Warranty, Assembly) */}
+      {/* 5. Running Showroom Video Cards */}
+      <VideoShowcase />
+
+      {/* 6. Why Choose Us (Craft, Timber, Warranty, Assembly) */}
       <WhyChooseUs />
 
-      {/* 5. Customer Testimonials */}
-      <TestimonialsSlider />
+      {/* 7. Showroom Collection Cards */}
+      <ShowroomCards />
     </div>
   );
 }

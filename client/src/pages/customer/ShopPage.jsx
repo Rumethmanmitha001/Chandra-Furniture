@@ -135,7 +135,7 @@ export default function ShopPage() {
             : 'Artisanal Furniture Collection'}
         </h1>
         <p className="text-xs sm:text-sm text-charcoal-700/70 mt-1 font-light max-w-2xl">
-          Crafted from seasoned plantation teak, Nadun wood, and Burutha. Fully backed by our 10-year timber guarantee.
+          Crafted from seasoned plantation teak wood with a 10-year Wood and Structure guarantee.
         </p>
       </div>
 

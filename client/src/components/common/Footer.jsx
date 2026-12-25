@@ -33,10 +33,10 @@ export default function Footer() {
             </div>
             <div>
               <h4 className="font-serif text-base font-semibold text-white">
-                {settings.warranty_years || '10'}-Year Timber Warranty
+                {settings.warranty_years || '10'}-Years Wood and Structure Warranty
               </h4>
               <p className="text-xs text-cream-300/70 mt-0.5">
-                Guaranteed seasoned kiln-dried Sri Lankan teak, nadun, burutha.
+                Guaranteed kiln-dried Sri Lankan teak furniture built to last in every local home.
               </p>
             </div>
           </div>
@@ -46,7 +46,7 @@ export default function Footer() {
               <Truck className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-serif text-base font-semibold text-white">White-Glove Home Delivery</h4>
+              <h4 className="font-serif text-base font-semibold text-white">Home Delivery & After-Sales Service</h4>
               <p className="text-xs text-cream-300/70 mt-0.5">
                 Complimentary room placement and assembly by certified showroom technicians.
               </p>
@@ -58,9 +58,9 @@ export default function Footer() {
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-serif text-base font-semibold text-white">Bespoke Custom Joinery</h4>
+              <h4 className="font-serif text-base font-semibold text-white">Premium teak wood and Finishes</h4>
               <p className="text-xs text-cream-300/70 mt-0.5">
-                Tailor dimensions, fabric swatches, and wood finishes to your architectural plans.
+                We craft durable teak furniture, pairing it with custom fabric swatches and wood finishes to match your architectural plans.
               </p>
             </div>
           </div>
@@ -79,7 +79,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-cream-300/70 leading-relaxed max-w-sm">
-              Established with an unyielding devotion to artisanal timber craftsmanship, sustainable Ceylon forestry, and contemporary European ergonomic living.
+              For more than five decades, Chandra Furniture has brought together timeless teak craftsmanship and refined fabric seating at fair, honest prices. With industry-leading warranties, made-to-order designs, and dedicated after-sales care, we build lasting comfort and confidence into every home.
             </p>
 
             <div className="pt-2">
