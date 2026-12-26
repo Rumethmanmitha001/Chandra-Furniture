@@ -5,7 +5,7 @@ const SHOWROOM_CARDS = [
   {
     title: 'Akuressa',
     detail: 'No. 89, Deniyaya Road, Akuressa',
-    image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85',
+    image: '/akuressa-showroom.jpg',
   },
   {
     title: 'Poramba',
@@ -71,11 +71,30 @@ export default function ShowroomCards() {
           ))}
         </div>
 
-        <img
-          src="/showroom-locations.jpeg"
-          alt="Map showing Chandra Furniture showroom locations across the Southern Province"
-          className="mx-auto mt-8 w-full max-w-5xl rounded-2xl border border-wood-200/60 shadow-lg"
-        />
+        <div className="mx-auto mt-10 grid max-w-5xl items-center gap-8 rounded-3xl border border-wood-200/60 bg-white p-5 shadow-soft sm:p-8 lg:grid-cols-2 lg:gap-12">
+          <img
+            src="/showroom-locations.jpeg"
+            alt="Map showing Chandra Furniture showroom locations across the Southern Province"
+            className="h-56 w-full rounded-2xl object-cover shadow-md sm:h-72"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+            className="px-1 py-3 text-center lg:text-left"
+          >
+            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-wood-600">
+              Crafted for your home
+            </span>
+            <p className="mt-4 font-sans text-2xl font-medium leading-relaxed text-charcoal-950 sm:text-3xl">
+              Every piece is{' '}
+              <span className="font-serif text-wood-700 italic">handcrafted</span>{' '}
+              from solid Sri Lankan teak and shaped for your space, your taste, your story.
+            </p>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
