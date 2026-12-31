@@ -112,6 +112,33 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
       });
     }
 
+    if (appliesTo === 'PRODUCT') {
+      const productIds = Array.isArray(targetProductIds)
+        ? targetProductIds.filter((id) => typeof id === 'string' && id)
+        : typeof targetProductIds === 'string' && targetProductIds
+          ? [targetProductIds]
+          : [];
+
+      if (productIds.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Select at least one product for this discount.',
+        });
+      }
+
+      const activeProducts = await prisma.product.findMany({
+        where: { id: { in: productIds }, isActive: true },
+        select: { id: true },
+      });
+
+      if (activeProducts.length !== productIds.length) {
+        return res.status(400).json({
+          success: false,
+          error: 'One or more selected products are unavailable.',
+        });
+      }
+    }
+
     const discount = await prisma.discount.create({
       data: {
         title,

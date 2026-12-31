@@ -8,6 +8,7 @@ export default function SellerDiscountsPage() {
   const { settings } = useSettings();
   const [discounts, setDiscounts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -17,6 +18,7 @@ export default function SellerDiscountsPage() {
     value: '15',
     appliesTo: 'ALL',
     targetCategoryId: '',
+    targetProductIds: [],
     startDate: new Date().toISOString().split('T')[0],
     endDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     bannerText: '',
@@ -25,12 +27,16 @@ export default function SellerDiscountsPage() {
   const fetchDiscounts = async () => {
     setLoading(true);
     try {
-      const [discRes, catRes] = await Promise.all([
+      const [discRes, catRes, productRes] = await Promise.all([
         apiRequest('/discounts'),
         apiRequest('/categories'),
+        apiRequest('/products/seller/inventory'),
       ]);
       if (discRes.success) setDiscounts(discRes.data);
       if (catRes.success) setCategories(catRes.data);
+      if (productRes.success) {
+        setProducts(productRes.data.filter((product) => product.isActive));
+      }
     } catch (e) {
       console.warn('Error loading discounts', e);
     } finally {
@@ -111,6 +117,19 @@ export default function SellerDiscountsPage() {
                 const end = new Date(d.endDate);
                 const isLive = d.isActive && now >= start && now <= end;
                 const isUpcoming = d.isActive && now < start;
+                let targetProductIds = [];
+                if (d.appliesTo === 'PRODUCT' && d.targetProductIds) {
+                  try {
+                    targetProductIds = JSON.parse(d.targetProductIds);
+                  } catch (error) {
+                    console.warn(`Could not read product targets for discount ${d.id}`, error);
+                  }
+                }
+                const targetProductNames = Array.isArray(targetProductIds)
+                  ? targetProductIds
+                      .map((id) => products.find((product) => product.id === id)?.name || id)
+                      .join(', ')
+                  : '';
 
                 return (
                   <tr key={d.id} className="hover:bg-cream-50/50 transition-colors">
@@ -130,7 +149,9 @@ export default function SellerDiscountsPage() {
                     <td className="py-4 px-4 font-medium text-charcoal-700">
                       {d.appliesTo === 'ALL'
                         ? 'All Showroom Pieces'
-                        : `Category: ${categories.find((c) => c.id === d.targetCategoryId)?.name || 'Domain'}`}
+                        : d.appliesTo === 'CATEGORY'
+                          ? `Category: ${categories.find((c) => c.id === d.targetCategoryId)?.name || 'Domain'}`
+                          : `Item: ${targetProductNames || 'No item selected'}`}
                     </td>
 
                     <td className="py-4 px-4 text-charcoal-600 font-mono text-[11px]">
@@ -246,11 +267,19 @@ export default function SellerDiscountsPage() {
                   </label>
                   <select
                     value={formData.appliesTo}
-                    onChange={(e) => setFormData({ ...formData, appliesTo: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        appliesTo: e.target.value,
+                        targetCategoryId: '',
+                        targetProductIds: [],
+                      })
+                    }
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs font-medium focus:outline-none"
                   >
                     <option value="ALL">All Showroom Pieces</option>
                     <option value="CATEGORY">Specific Category</option>
+                    <option value="PRODUCT">Single Product</option>
                   </select>
                 </div>
 
@@ -270,6 +299,33 @@ export default function SellerDiscountsPage() {
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {formData.appliesTo === 'PRODUCT' && (
+                  <div>
+                    <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                      Target Product
+                    </label>
+                    <select
+                      required
+                      value={formData.targetProductIds[0] || ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          targetProductIds: e.target.value ? [e.target.value] : [],
+                        })
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-xs font-medium focus:outline-none"
+                    >
+                      <option value="">
+                        {products.length ? 'Select product...' : 'No active products available'}
+                      </option>
+                      {products.map((product) => (
+                        <option key={product.id} value={product.id}>
+                          {product.name}
                         </option>
                       ))}
                     </select>

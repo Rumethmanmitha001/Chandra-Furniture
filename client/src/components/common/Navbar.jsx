@@ -96,7 +96,7 @@ export default function Navbar() {
               </span>
             </div>
             <span className="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-wood-600 font-medium pl-4 -mt-1">
-              Furniture Showroom
+              Furniture Akuressa
             </span>
           </Link>
 
@@ -197,7 +197,7 @@ export default function Navbar() {
               }
             >
               <Sparkles className="w-4 h-4 text-terracotta-500 fill-current" />
-              <span>Bedroom Set Builder (AI)</span>
+              <span>Bedroom Set Builder</span>
             </NavLink>
 
             {/* Offers */}
@@ -380,7 +380,7 @@ export default function Navbar() {
                       className="flex items-center gap-2 text-sm font-semibold text-terracotta-600 py-1"
                     >
                       <Sparkles className="w-4 h-4 fill-current" />
-                      <span>AI Bedroom Set Builder</span>
+                      <span>Bedroom Set Builder</span>
                     </NavLink>
 
                     <NavLink

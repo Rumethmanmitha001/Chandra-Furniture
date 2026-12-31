@@ -34,6 +34,10 @@ async function attachDiscountsToProducts(products) {
       endDate: { gte: now },
     },
   });
+  const scopePriority = { PRODUCT: 0, CATEGORY: 1, ALL: 2 };
+  activeDiscounts.sort(
+    (a, b) => (scopePriority[a.appliesTo] ?? 3) - (scopePriority[b.appliesTo] ?? 3)
+  );
 
   return products.map((product) => {
     let images = [];

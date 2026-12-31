@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Trees, Truck, Hammer, Award, Sparkles } from 'lucide-react';
+import { ShieldCheck, Trees, Truck, Hammer, Award, Layers } from 'lucide-react';
 
 const REASONS = [
   {
@@ -33,10 +33,10 @@ const REASONS = [
       'Crafted across Sri Lankan hardwoods like Teak, Nadun and Burutha alongside precision-engineered steel frames, durable melamine finishes, and full-grain leather.',
   },
   {
-    icon: Sparkles,
-    title: 'AI Bedroom Set Customizer',
+    icon: Layers,
+    title: 'Custom Bedroom Set Builder',
     description:
-      'First-in-class intelligent suite advisor matching colors, dimensions, and live showroom inventory strictly within your allocated budget.',
+      'Build a bedroom suite by choosing pieces from our live showroom inventory and tracking your selections against your budget.',
   },
 ];
 
@@ -46,7 +46,7 @@ export default function WhyChooseUs() {
       {/* Title */}
       <div className="text-center max-w-2xl mx-auto mb-16">
         <span className="text-xs uppercase tracking-[0.25em] text-wood-600 font-semibold">
-          The Chandra Heritage
+          Chandra Furniture
         </span>
         <h2 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-950 mt-1">
           Why Discerning Homeowners Choose Us

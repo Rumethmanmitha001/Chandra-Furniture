@@ -91,7 +91,7 @@ export default function Footer() {
             <div className="flex flex-col">
               <span className="furniture-footer__brand-name">CHANDRA</span>
               <span className="furniture-footer__brand-tagline">
-                Furniture Showroom
+                Furniture Akuressa
               </span>
             </div>
             <p className="furniture-footer__brand-copy">
@@ -144,7 +144,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/bedroom-builder" className="hover:text-wood-400 text-terracotta-400 font-semibold transition-colors flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> AI Bedroom Set Builder
+                  <Sparkles className="w-3 h-3" /> Bedroom Set Builder
                 </Link>
               </li>
             </ul>

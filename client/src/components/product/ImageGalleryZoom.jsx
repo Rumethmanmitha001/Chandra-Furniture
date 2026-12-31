@@ -65,7 +65,7 @@ export default function ImageGalleryZoom({ images = [], productName }) {
 
         {/* Hover Hint Overlay */}
         <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-charcoal-900/60 backdrop-blur-sm text-[10px] text-white tracking-wider uppercase pointer-events-none font-medium">
-          Hover to Zoom Timber Detail
+          Hover to Zoom Wood Detail
         </div>
       </div>
     </div>

@@ -43,7 +43,7 @@ export default function BestSellersCarousel() {
               Customer Showroom Favorites
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-950 mt-1">
-              Best-Selling Creations
+              Best-Selling Products
             </h2>
             <p className="text-xs sm:text-sm text-charcoal-700/70 mt-1 font-light">
               Calculated live from recorded showroom acquisitions and design consultations.

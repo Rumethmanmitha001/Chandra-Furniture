@@ -12,7 +12,7 @@ const SLIDES = [
       'Immerse your sanctuary in hand-rubbed solid woods, architectural silhouettes, and tailored ergonomic luxury designed to endure for generations.',
     primaryCta: 'Explore Collection',
     primaryLink: '/shop',
-    secondaryCta: 'Build Bedroom Set (AI)',
+    secondaryCta: 'Build Bedroom Set',
     secondaryLink: '/bedroom-builder',
   },
   {

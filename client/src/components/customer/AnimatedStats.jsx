@@ -44,7 +44,7 @@ const STATS = [
   { value: 50, suffix: '+', label: 'Years of experience' },
   { value: 10, suffix: '', label: 'Years Warranty For Wood and Structure' },
   { value: 1, suffix: '', label: 'Years Warranty For Fabric and Cushion' },
-  { value: 5, suffix: '', label: 'Showrooms island-wide' },
+  { value: 5, suffix: '', label: 'Showrooms in Southern Province' },
 ];
 
 export default function AnimatedStats() {
