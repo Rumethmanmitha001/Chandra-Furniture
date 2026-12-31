@@ -1,9 +1,28 @@
 import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
 import prisma from '../config/prisma.js';
 import { requireSellerAuth } from '../middleware/authMiddleware.js';
 import { upload } from '../middleware/uploadMiddleware.js';
 
 const router = Router();
+
+function isSkuConflict(error) {
+  const target = error?.meta?.target;
+  return (
+    error?.code === 'P2002' &&
+    (!target || (Array.isArray(target) ? target.includes('sku') : String(target).includes('sku')))
+  );
+}
+
+function createSku(name) {
+  const namePart = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '')
+    .slice(0, 24)
+    .replace(/-+$/g, '') || 'item';
+  return `CF-${namePart}-${randomUUID().slice(0, 8)}`.toUpperCase();
+}
 
 // Helper to compute active discount for a product
 async function attachDiscountsToProducts(products) {
@@ -263,6 +282,7 @@ router.get('/seller/inventory', requireSellerAuth, async (req, res, next) => {
     if (search) {
       where.OR = [
         { name: { contains: search } },
+        { sku: { contains: search } },
         { material: { contains: search } },
       ];
     }
@@ -312,6 +332,7 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
   try {
     const {
       name,
+      sku,
       description,
       price,
       priceUponRequest = false,
@@ -351,10 +372,13 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
     const safePrice = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
     const parsedCost =
       costPrice !== undefined && costPrice !== '' ? parseFloat(costPrice) : safePrice * 0.6;
+    const itemSku =
+      typeof sku === 'string' && sku.trim() ? sku.trim().toUpperCase() : createSku(name);
 
     const newProduct = await prisma.product.create({
       data: {
         name,
+        sku: itemSku,
         slug,
         description: description || name,
         price: safePrice,
@@ -377,6 +401,9 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
 
     res.status(201).json({ success: true, data: newProduct });
   } catch (error) {
+    if (isSkuConflict(error)) {
+      return res.status(409).json({ success: false, error: 'That item ID is already in use.' });
+    }
     next(error);
   }
 });
@@ -387,6 +414,7 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
     const { id } = req.params;
     const {
       name,
+      sku,
       description,
       price,
       priceUponRequest,
@@ -409,6 +437,9 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
       where: { id },
       data: {
         ...(name && { name }),
+        ...(sku !== undefined && {
+          sku: typeof sku === 'string' && sku.trim() ? sku.trim().toUpperCase() : null,
+        }),
         ...(description !== undefined && { description }),
         ...(price !== undefined && price !== '' && { price: parseFloat(price) }),
         ...(priceUponRequest !== undefined && { priceUponRequest: Boolean(priceUponRequest) }),
@@ -434,6 +465,9 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
 
     res.json({ success: true, data: updated });
   } catch (error) {
+    if (isSkuConflict(error)) {
+      return res.status(409).json({ success: false, error: 'That item ID is already in use.' });
+    }
     next(error);
   }
 });

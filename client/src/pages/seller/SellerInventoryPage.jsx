@@ -58,6 +58,7 @@ export default function SellerInventoryPage() {
     const matchesSearch =
       search === '' ||
       p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.sku?.toLowerCase().includes(search.toLowerCase()) ||
       p.material.toLowerCase().includes(search.toLowerCase());
     const matchesCat = selectedCategory === '' || p.categoryId === selectedCategory;
     return matchesSearch && matchesCat;
@@ -112,6 +113,7 @@ export default function SellerInventoryPage() {
     }
     setFormData({
       name: p.name,
+      sku: p.sku || '',
       description: p.description,
       price: p.price,
       costPrice: p.costPrice,
@@ -270,6 +272,9 @@ export default function SellerInventoryPage() {
                         <div>
                           <span className="font-bold text-charcoal-900 block font-serif text-sm">
                             {p.name}
+                          </span>
+                          <span className="text-[10px] text-charcoal-600 font-mono block">
+                            Item ID: {p.sku || p.slug || p.id}
                           </span>
                           <span className="text-[10px] text-charcoal-500 font-mono">
                             {p.material} • {p.dimensions}

@@ -104,7 +104,8 @@ export default function SellerAddItemPage() {
                 "{createdProduct.name}" added to the system
               </h3>
               <p className="text-xs text-emerald-800 mt-0.5">
-                It is now active in inventory ({createdProduct.stockQuantity} in stock) and visible in the customer showroom.
+                Item ID: <span className="font-mono font-semibold">{createdProduct.sku || createdProduct.slug}</span>
+                {' • '}It is now active in inventory ({createdProduct.stockQuantity} in stock) and visible in the customer showroom.
               </p>
             </div>
           </div>

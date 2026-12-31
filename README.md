@@ -132,6 +132,7 @@ npm run dev
 - **Whitelisted Seller Email**: `chandrafurniture55@gmail.com`
 - **Whitelisted Seller Phone**: `+94766851230`
 - **OTP Verification**: Enter the email or phone above. In development mode, the 6-digit OTP is printed directly in the server console and previewed for instant testing. The code expires in 5 minutes and is single-use.
+- **Product Item IDs**: Enter a unique SKU when adding or editing an item. If left blank for a new item, the system generates one from its name; IDs are shown and searchable in inventory.
 
 ---
 
