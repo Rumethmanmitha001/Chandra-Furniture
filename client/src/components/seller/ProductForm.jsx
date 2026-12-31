@@ -9,7 +9,6 @@ export const DEFAULT_PRODUCT_IMAGE =
 export function getInitialProductForm(defaultCategoryId = '') {
   return {
     name: '',
-    sku: '',
     description: '',
     price: '',
     costPrice: '',
@@ -122,19 +121,6 @@ export default function ProductForm({
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-sm focus:outline-none focus:ring-2 focus:ring-wood-500"
           placeholder="e.g. Kallisto Teak L-Sectional"
-        />
-      </div>
-
-      <div>
-        <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
-          Unique Item ID (SKU)
-        </label>
-        <input
-          type="text"
-          value={formData.sku || ''}
-          onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-          className="w-full px-4 py-2.5 rounded-xl bg-white border border-wood-200 text-sm focus:outline-none focus:ring-2 focus:ring-wood-500"
-          placeholder="Leave blank to generate one automatically"
         />
       </div>
 

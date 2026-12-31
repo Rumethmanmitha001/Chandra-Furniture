@@ -273,7 +273,7 @@ export default function SellerDashboardPage() {
                   <div>
                     <h4 className="font-bold text-charcoal-900">{item.name}</h4>
                     <span className="text-[11px] text-charcoal-600">
-                      {item.category?.name} • SKU: {item.sku || item.slug}
+                      {item.category?.name}
                     </span>
                   </div>
                   <div className="text-right">

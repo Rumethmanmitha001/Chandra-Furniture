@@ -50,7 +50,6 @@ model Subcategory {
 model Product {
   id                 String            @id @default(uuid())
   name               String
-  sku                String?           @unique
   slug               String            @unique
   description        String
   price              Float

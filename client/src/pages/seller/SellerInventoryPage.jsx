@@ -58,7 +58,6 @@ export default function SellerInventoryPage() {
     const matchesSearch =
       search === '' ||
       p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.sku?.toLowerCase().includes(search.toLowerCase()) ||
       p.material.toLowerCase().includes(search.toLowerCase());
     const matchesCat = selectedCategory === '' || p.categoryId === selectedCategory;
     return matchesSearch && matchesCat;
@@ -113,7 +112,6 @@ export default function SellerInventoryPage() {
     }
     setFormData({
       name: p.name,
-      sku: p.sku || '',
       description: p.description,
       price: p.price,
       costPrice: p.costPrice,
@@ -210,7 +208,7 @@ export default function SellerInventoryPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-400" />
           <input
             type="text"
-            placeholder="Search piece name, SKU, or material..."
+            placeholder="Search piece name or material..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-xl bg-cream-50 border border-wood-200 text-xs focus:outline-none focus:ring-1 focus:ring-wood-500"
@@ -272,9 +270,6 @@ export default function SellerInventoryPage() {
                         <div>
                           <span className="font-bold text-charcoal-900 block font-serif text-sm">
                             {p.name}
-                          </span>
-                          <span className="text-[10px] text-charcoal-600 font-mono block">
-                            Item ID: {p.sku || p.slug || p.id}
                           </span>
                           <span className="text-[10px] text-charcoal-500 font-mono">
                             {p.material} • {p.dimensions}

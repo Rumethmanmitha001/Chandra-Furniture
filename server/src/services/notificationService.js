@@ -113,7 +113,7 @@ export async function sendEnquiryNotificationToSeller(enquiry, product) {
   console.log(`From: ${enquiry.name} (${enquiry.phone} / ${enquiry.email})`);
   console.log(`Subject: ${enquiry.subject || 'Product Enquiry'}`);
   if (product) {
-    console.log(`Product: ${product.name} (SKU: ${product.sku || product.slug}, $${product.price})`);
+    console.log(`Product: ${product.name} ($${product.price})`);
   }
   console.log(`Message: "${enquiry.message}"`);
   console.log(`---------------------------------------------------\n`);
