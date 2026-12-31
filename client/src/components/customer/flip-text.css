@@ -1,0 +1,43 @@
+.flip-text-wrapper {
+  display: inline-block;
+  perspective: 1000px;
+}
+
+.flip-text-word {
+  display: inline-block;
+  white-space: nowrap;
+  transform-style: preserve-3d;
+}
+
+.flip-text-char {
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 50% -0.5em;
+  transform-style: preserve-3d;
+  animation: flip-text-character var(--flip-duration) ease-in-out var(--flip-delay) var(--flip-iteration) both;
+}
+
+.flip-text-separator {
+  display: inline-block;
+  white-space: pre;
+}
+
+@keyframes flip-text-character {
+  0% {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  18%,
+  100% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-text-char {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

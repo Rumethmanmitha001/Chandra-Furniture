@@ -1,5 +1,6 @@
 import React from 'react';
 import { Play } from 'lucide-react';
+import FlipText from './FlipText';
 
 const VIDEOS = [
   {
@@ -27,8 +28,8 @@ export default function VideoShowcase() {
           <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#dba16d]">
             Chandra Furniture Showroom
           </span>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-white sm:text-4xl">
-            Experience Our Real Crafts
+          <h2 className="mt-2 font-serif text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.05] text-white">
+            <FlipText>Experience Our Real Crafts</FlipText>
           </h2>
         </div>
 
