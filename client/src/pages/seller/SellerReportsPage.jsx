@@ -2,12 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   FileSpreadsheet,
   FileText,
-  DollarSign,
-  TrendingUp,
-  Boxes,
-  PieChart as PieIcon,
-  Download,
-  Calendar,
 } from 'lucide-react';
 import {
   BarChart,
@@ -17,13 +11,12 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
   Cell,
 } from 'recharts';
 import { apiRequest } from '../../utils/api';
 import { useSettings } from '../../context/SettingsContext';
 import { formatCurrency } from '../../utils/formatters';
+import BudgetDonut from '../../components/seller/BudgetDonut';
 
 const PIE_COLORS = ['#A47D5C', '#28543B', '#C85A32', '#C49F53', '#69472D', '#322013'];
 
@@ -101,10 +94,20 @@ export default function SellerReportsPage() {
   }
 
   // Format category chart data
-  const categoryChartData = Object.entries(data.categoryBreakdown || {}).map(([name, value]) => ({
-    name,
-    value,
-  }));
+  const categoryRevenueData = Object.entries(data.categoryBreakdown || {}).map(
+    ([name, value], index) => ({
+      name,
+      value,
+      color: PIE_COLORS[index % PIE_COLORS.length],
+    })
+  );
+  const categoryUnitsData = Object.entries(data.categoryUnitsBreakdown || {}).map(
+    ([name, value], index) => ({
+      name,
+      value,
+      color: PIE_COLORS[index % PIE_COLORS.length],
+    })
+  );
 
   // Format payment method data
   const paymentChartData = Object.entries(data.paymentBreakdown || {}).map(([method, amount]) => ({
@@ -252,66 +255,55 @@ export default function SellerReportsPage() {
 
       {/* 3. Charts: Sales by Category & Payment Method */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Sales by Category Bar Chart */}
-        <div className="p-6 rounded-3xl bg-white border border-wood-200 shadow-soft space-y-4">
-          <h3 className="font-serif text-base font-bold text-charcoal-950">
-            Sales Revenue by Category Domain
-          </h3>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={categoryChartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F0EADF" />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#6B7280' }} />
-                <YAxis
-                  tick={{ fontSize: 10, fill: '#6B7280' }}
-                  tickFormatter={(v) => formatCurrency(v, settings.currency_symbol)}
-                />
-                <Tooltip
-                  formatter={(val) => [formatCurrency(val, settings.currency_symbol), 'Revenue']}
-                  contentStyle={{
-                    backgroundColor: '#1A1816',
-                    color: '#fff',
-                    borderRadius: '10px',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="value" fill="#A47D5C" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+        <BudgetDonut
+          revenueData={categoryRevenueData}
+          unitsData={categoryUnitsData}
+          currencySymbol={settings.currency_symbol}
+        />
 
         {/* Payment Methods Distribution */}
         <div className="p-6 rounded-3xl bg-white border border-wood-200 shadow-soft space-y-4">
           <h3 className="font-serif text-base font-bold text-charcoal-950">
             Payment Method Settlement Volume
           </h3>
-          <div className="h-64 w-full flex items-center justify-center">
+          <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={paymentChartData}
-                  dataKey="amount"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={80}
-                  label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
-                >
-                  {paymentChartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
+              <BarChart
+                data={paymentChartData}
+                layout="vertical"
+                margin={{ top: 4, right: 12, bottom: 4, left: 8 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#F0EADF" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10, fill: '#6B7280' }}
+                  tickFormatter={(value) => formatCurrency(value, settings.currency_symbol)}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={100}
+                  tick={{ fontSize: 10, fill: '#6B7280' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
                 <Tooltip
-                  formatter={(val) => [formatCurrency(val, settings.currency_symbol), 'Amount']}
+                  formatter={(value) => [formatCurrency(value, settings.currency_symbol), 'Sales']}
+                  cursor={{ fill: '#F8F5EE' }}
                   contentStyle={{
                     backgroundColor: '#1A1816',
                     color: '#fff',
                     borderRadius: '10px',
                     fontSize: '12px',
+                    border: 'none',
                   }}
                 />
-              </PieChart>
+                <Bar dataKey="amount" name="Sales" radius={[0, 6, 6, 0]} maxBarSize={28}>
+                  {paymentChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>

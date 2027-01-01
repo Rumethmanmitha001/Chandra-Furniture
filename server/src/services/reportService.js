@@ -87,6 +87,7 @@ export async function getFinancialSummary({ timeframe = 'month', startDate, endD
   };
 
   const categoryBreakdown = {};
+  const categoryUnitsBreakdown = {};
   const productPerformanceMap = {};
 
   for (const o of orders) {
@@ -102,6 +103,8 @@ export async function getFinancialSummary({ timeframe = 'month', startDate, endD
     for (const item of o.items) {
       const catName = item.product?.category?.name || 'Uncategorized';
       categoryBreakdown[catName] = (categoryBreakdown[catName] || 0) + item.subtotal;
+      categoryUnitsBreakdown[catName] =
+        (categoryUnitsBreakdown[catName] || 0) + item.quantity;
 
       const prodId = item.productId;
       if (!productPerformanceMap[prodId]) {
@@ -176,6 +179,7 @@ export async function getFinancialSummary({ timeframe = 'month', startDate, endD
     },
     paymentBreakdown,
     categoryBreakdown,
+    categoryUnitsBreakdown,
     bestPerformers,
     worstPerformers,
     salesTrend,

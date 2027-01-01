@@ -1,0 +1,251 @@
+.bdg {
+  --on: var(--fill-on, var(--ink, #211b16));
+  --sl: var(--fill-slab, var(--card, #fff));
+  --mute: color-mix(in srgb, var(--on) 50%, var(--sl));
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--sl);
+  color: var(--on);
+  font-family: var(--font-ui, 'Plus Jakarta Sans', Inter, system-ui, sans-serif);
+  letter-spacing: 0;
+}
+
+.bdg[data-stroke='on'],
+[data-stroke='on'] .bdg {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 10%, var(--sl));
+}
+
+.bdg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bdg-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+.bdg-subtitle {
+  margin: 2px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.bdg-seg {
+  display: inline-flex;
+  flex: none;
+  height: 32px;
+  padding: 2px;
+  gap: 2px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--on) 4%, var(--sl));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 9%, var(--sl));
+}
+
+.bdg-seg-opt {
+  position: relative;
+  min-width: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 160ms ease, scale 160ms ease;
+}
+
+.bdg-seg-opt[aria-pressed='true'] {
+  color: var(--on);
+}
+
+.bdg-seg-opt:active,
+.bdg-key:active {
+  scale: 0.96;
+}
+
+.bdg-seg-opt:focus-visible,
+.bdg-key:focus-visible,
+.bdg-top:focus-visible {
+  outline: 2px solid var(--signal, #69472d);
+  outline-offset: 3px;
+}
+
+.bdg-seg-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sl);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--on) 9%, var(--sl)),
+    0 1px 2px rgba(0, 0, 0, 0.035);
+}
+
+.bdg-seg-text {
+  position: relative;
+}
+
+.bdg-plot {
+  position: relative;
+  width: min(100%, 360px);
+  margin: 14px auto 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bdg-plot svg {
+  display: block;
+  width: 100%;
+  max-height: 250px;
+  overflow: visible;
+}
+
+.bdg-top,
+.bdg-wall {
+  transition: fill 260ms ease, transform 180ms ease;
+}
+
+.bdg-top {
+  fill: var(--c);
+  stroke: var(--sl);
+  stroke-width: 1.5px;
+  cursor: pointer;
+}
+
+.bdg-wall {
+  fill: color-mix(in oklab, var(--c) 78%, #000);
+}
+
+.bdg-top[data-dim] {
+  fill: color-mix(in srgb, var(--on) 10%, var(--sl));
+}
+
+.bdg-wall[data-dim] {
+  fill: color-mix(in srgb, var(--on) 20%, var(--sl));
+}
+
+.bdg-empty-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--on) 9%, var(--sl));
+}
+
+.bdg-mid {
+  position: absolute;
+  top: 47.6%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: 0 -50%;
+  pointer-events: none;
+  text-align: center;
+}
+
+.bdg-mid-label {
+  max-width: 68%;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bdg-fig {
+  max-width: 100%;
+  font-size: clamp(18px, 5vw, 28px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: proportional-nums;
+}
+
+.bdg-mid-percent {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 10px;
+}
+
+.bdg-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 2px;
+  margin-top: 12px;
+}
+
+.bdg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--on);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, scale 160ms ease;
+}
+
+.bdg-key:hover,
+.bdg-key[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--on) 6%, var(--sl));
+}
+
+.bdg-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c);
+  transition: background 260ms ease;
+}
+
+.bdg-key-pct {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.bdg-key[data-dim] {
+  color: var(--mute);
+}
+
+.bdg-key[data-dim] .bdg-dot {
+  background: color-mix(in srgb, var(--on) 20%, var(--sl));
+}
+
+.bdg-empty-copy {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdg-top,
+  .bdg-wall,
+  .bdg-dot,
+  .bdg-key,
+  .bdg-seg-opt {
+    transition-duration: 1ms;
+  }
+}
+
+@media (max-width: 420px) {
+  .bdg-head {
+    flex-wrap: wrap;
+  }
+}
