@@ -246,7 +246,7 @@ export default function Footer() {
       {/* 3. Bottom Legal & Copyright Bar */}
       <div className="furniture-footer__legal">
         <div className="furniture-footer__legal-inner">
-          <p>© {new Date().getFullYear()} Chandra Furniture Showroom. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Chandra Furniture. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span>Handcrafted in Sri Lanka</span>
             <span>Best Price in Sri Lanka</span>
