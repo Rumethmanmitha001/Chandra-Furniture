@@ -20,6 +20,12 @@ async function attachDiscountsToProducts(products) {
     (a, b) => (scopePriority[a.appliesTo] ?? 3) - (scopePriority[b.appliesTo] ?? 3)
   );
 
+  // Prioritize single-item (PRODUCT) discounts over CATEGORY and ALL discounts
+  const priorityOrder = { PRODUCT: 0, CATEGORY: 1, ALL: 2 };
+  const sortedDiscounts = [...activeDiscounts].sort(
+    (a, b) => (priorityOrder[a.appliesTo] ?? 9) - (priorityOrder[b.appliesTo] ?? 9)
+  );
+
   return products.map((product) => {
     let images = [];
     try {
@@ -33,15 +39,17 @@ async function attachDiscountsToProducts(products) {
     let finalPrice = product.price;
 
     if (!product.priceUponRequest) {
-      for (const d of activeDiscounts) {
+      for (const d of sortedDiscounts) {
         let matches = false;
-        if (d.appliesTo === 'ALL') matches = true;
-        else if (d.appliesTo === 'CATEGORY' && d.targetCategoryId === product.categoryId) matches = true;
-        else if (d.appliesTo === 'PRODUCT') {
+        if (d.appliesTo === 'PRODUCT') {
           try {
             const ids = JSON.parse(d.targetProductIds || '[]');
             if (ids.includes(product.id)) matches = true;
           } catch (e) {}
+        } else if (d.appliesTo === 'CATEGORY' && d.targetCategoryId === product.categoryId) {
+          matches = true;
+        } else if (d.appliesTo === 'ALL') {
+          matches = true;
         }
 
         if (matches) {
@@ -51,7 +59,7 @@ async function attachDiscountsToProducts(products) {
           } else {
             finalPrice = Math.max(0, Math.round(product.price - d.value));
           }
-          break; // Take primary discount
+          break; // Take highest-priority matching discount
         }
       }
     }

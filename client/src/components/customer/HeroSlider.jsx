@@ -20,7 +20,7 @@ const SLIDES = [
     tagline: 'Bedroom Sanctuary Suites',
     headline: 'Ethereal Sleep Sanctuaries Handcrafted for Peace',
     subtext:
-      'Floating teak and nadun platform beds with integrated ambient lighting and orthopedic pocket-spring mattresses for unmatched spinal harmony.',
+      'Floating teak platform beds with integrated ambient lighting and orthopedic pocket-spring mattresses for unmatched spinal harmony.',
     primaryCta: 'Design Your Suite',
     primaryLink: '/bedroom-builder',
     secondaryCta: 'Browse Beds',
@@ -161,9 +161,8 @@ export default function HeroSlider() {
             key={i}
             onClick={() => setCurrentSlide(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              currentSlide === i ? 'w-8 bg-wood-400' : 'w-2 bg-white/30 hover:bg-white/60'
-            }`}
+            className={`h-2 rounded-full transition-all duration-300 ${currentSlide === i ? 'w-8 bg-wood-400' : 'w-2 bg-white/30 hover:bg-white/60'
+              }`}
           />
         ))}
       </div>

@@ -24,7 +24,7 @@ async function main() {
     data: {
       email: 'seller@chandrafurniture.com',
       phone: '+94766851230',
-      name: 'Chandra Perera (Proprietor)',
+      name: 'Rumeth Manmitha',
       role: 'SELLER'
     }
   });
@@ -168,8 +168,8 @@ async function main() {
       salesCount: 18
     },
     {
-      name: 'Verona Linen & Nadun 3-Seater Cloud Sofa',
-      slug: 'verona-linen-nadun-3-seater-sofa',
+      name: 'Verona Linen & Teak 3-Seater Cloud Sofa',
+      slug: 'verona-linen-teak-3-seater-sofa',
       categorySlug: 'sofas',
       subcategorySlug: '3-seater',
       price: 1680,
@@ -177,7 +177,7 @@ async function main() {
       stockQuantity: 6,
       lowStockThreshold: 3,
       dimensions: 'W 220cm x D 98cm x H 80cm',
-      material: 'Kiln-Dried Nadun Frame & Textured Cream Linen',
+      material: 'Kiln-Dried Teak Frame & Textured Cream Linen',
       color: 'Warm Ivory',
       style: 'Minimalist',
       roomSize: 'Medium',
@@ -185,7 +185,7 @@ async function main() {
         'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80',
         'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=1200&q=80'
       ],
-      description: 'Curved silhouette upholstery crafted from breathable woven linen over a solid Nadun frame. Deep seating with plush cushioned inserts for modern luxury living.',
+      description: 'Curved silhouette upholstery crafted from breathable woven linen over a solid Teak frame. Deep seating with plush cushioned inserts for modern luxury living.',
       isFeatured: true,
       isBestSeller: true,
       salesCount: 24
@@ -258,8 +258,8 @@ async function main() {
       salesCount: 9
     },
     {
-      name: 'Imperial Chester Solid Burutha 3-Seater',
-      slug: 'imperial-chester-burutha-sofa',
+      name: 'Imperial Chester Solid Teak 3-Seater',
+      slug: 'imperial-chester-teak-sofa',
       categorySlug: 'sofas',
       subcategorySlug: '3-seater',
       price: 2190,
@@ -267,7 +267,7 @@ async function main() {
       stockQuantity: 1, // Ultra low stock
       lowStockThreshold: 2,
       dimensions: 'W 235cm x D 100cm x H 78cm',
-      material: 'English Chesterfield Tufting & Solid Burutha',
+      material: 'English Chesterfield Tufting & Solid Teak',
       color: 'Deep Terracotta',
       style: 'Classic',
       roomSize: 'Large',
@@ -357,7 +357,7 @@ async function main() {
       stockQuantity: 3,
       lowStockThreshold: 2,
       dimensions: 'W 65cm x D 92cm x H 98cm',
-      material: 'A-Grade Seasoned Nadun with Rattan Weave',
+      material: 'A-Grade Seasoned Teak with Rattan Weave',
       color: 'Warm Chestnut',
       style: 'Rustic',
       roomSize: 'Medium',
@@ -492,8 +492,8 @@ async function main() {
       stockQuantity: 2, // Low stock
       lowStockThreshold: 2,
       dimensions: 'L 225cm x W 240cm (with side wings) x H 88cm',
-      material: 'Solid Ceylon Nadun & Natural Matte Finish',
-      color: 'Honey Nadun',
+      material: 'Solid Ceylon Teak & Natural Matte Finish',
+      color: 'Honey Teak',
       style: 'Minimalist',
       roomSize: 'Large',
       images: [
@@ -514,7 +514,7 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'L 220cm x W 198cm x H 142cm',
-      material: 'Burutha Subframe & Luxurious Velvet Fabric',
+      material: 'Solid Teak Subframe & Luxurious Velvet Fabric',
       color: 'French Navy',
       style: 'Classic',
       roomSize: 'Large',
@@ -595,8 +595,8 @@ async function main() {
       salesCount: 35
     },
     {
-      name: 'Siena Steel & Fluted Nadun Round Coffee Table',
-      slug: 'siena-steel-nadun-round-coffee-table',
+      name: 'Siena Steel & Fluted Teak Round Coffee Table',
+      slug: 'siena-steel-teak-round-coffee-table',
       categorySlug: 'tables',
       subcategorySlug: 'coffee-tables',
       price: 790,
@@ -604,14 +604,14 @@ async function main() {
       stockQuantity: 4,
       lowStockThreshold: 2,
       dimensions: 'Dia 85cm x H 42cm',
-      material: 'Brushed Powder-Coated Steel & Fluted Nadun Pedestal',
-      color: 'Matte Black Steel & Nadun',
+      material: 'Brushed Powder-Coated Steel & Fluted Teak Pedestal',
+      color: 'Matte Black Steel & Teak',
       style: 'Modern',
       roomSize: 'Medium',
       images: [
         'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1200&q=80'
       ],
-      description: 'Brushed powder-coated steel tabletop with sealed anti-scratch protection mounted atop a solid fluted Nadun tambour drum base.',
+      description: 'Brushed powder-coated steel tabletop with sealed anti-scratch protection mounted atop a solid fluted Teak tambour drum base.',
       isFeatured: false,
       isBestSeller: false,
       salesCount: 15
@@ -661,8 +661,8 @@ async function main() {
       salesCount: 28
     },
     {
-      name: 'Château Carved Burutha 6-Seater Dining Table',
-      slug: 'chateau-carved-burutha-dining-table',
+      name: 'Château Carved Teak 6-Seater Dining Table',
+      slug: 'chateau-carved-teak-dining-table',
       categorySlug: 'tables',
       subcategorySlug: 'dining-tables',
       price: 1650,
@@ -670,7 +670,7 @@ async function main() {
       stockQuantity: 2, // Low stock
       lowStockThreshold: 2,
       dimensions: 'L 200cm x W 95cm x H 77cm',
-      material: 'A-Grade Seasoned Burutha with Classical Inlay Edge',
+      material: 'A-Grade Seasoned Teak with Classical Inlay Edge',
       color: 'Antique Cognac',
       style: 'Classic',
       roomSize: 'Large',
@@ -1066,7 +1066,7 @@ async function main() {
       paymentMethod: 'CASH',
       daysAgo: 7,
       items: [
-        { prodIndex: 1, qty: 1 },  // Verona Linen & Nadun ($1680, cost $980)
+        { prodIndex: 1, qty: 1 },  // Verona Linen & Teak ($1680, cost $980)
         { prodIndex: 32, qty: 2 }  // Solari Ceramic Lamp ($195x2 = $390, cost $95x2=$190)
       ]
     },
@@ -1160,7 +1160,7 @@ async function main() {
         email: 'sachini.w@gmail.com',
         phone: '+94712398471',
         subject: 'Showroom Visit & Fabric Swatches',
-        message: 'Hi Chandra team, I would like to visit this Saturday to see the Verona Linen & Nadun 3-Seater Sofa and inspect fabric swatches in person.',
+        message: 'Hi Chandra team, I would like to visit this Saturday to see the Verona Linen & Teak 3-Seater Sofa and inspect fabric swatches in person.',
         productId: createdProducts[1].id,
         status: 'CONTACTED',
         createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000)

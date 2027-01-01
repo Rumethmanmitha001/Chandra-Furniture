@@ -65,7 +65,7 @@ export async function generateAndSendOtp(identifier, ipAddress, userAgent) {
       data: {
         email: whitelistedEmail,
         phone: whitelistedPhone,
-        name: 'Chandra Perera (Seller)',
+        name: 'Rumeth Manmitha',
         role: 'SELLER',
       },
     });

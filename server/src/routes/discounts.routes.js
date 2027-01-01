@@ -64,13 +64,68 @@ router.get('/offers-catalog', async (req, res, next) => {
     const products = await prisma.product.findMany({
       where,
       include: { category: true, subcategory: true },
-      take: 20,
+      take: 40,
+    });
+
+    const priorityOrder = { PRODUCT: 0, CATEGORY: 1, ALL: 2 };
+    const sortedDiscounts = [...activeDiscounts].sort(
+      (a, b) => (priorityOrder[a.appliesTo] ?? 9) - (priorityOrder[b.appliesTo] ?? 9)
+    );
+
+    const enriched = products.map((product) => {
+      let images = [];
+      try {
+        images = typeof product.images === 'string' ? JSON.parse(product.images) : product.images;
+      } catch (e) {
+        images = [product.images];
+      }
+
+      let appliedDiscount = null;
+      let finalPrice = product.price;
+
+      if (!product.priceUponRequest) {
+        for (const d of sortedDiscounts) {
+          let matches = false;
+          if (d.appliesTo === 'PRODUCT') {
+            try {
+              const ids = JSON.parse(d.targetProductIds || '[]');
+              if (ids.includes(product.id)) matches = true;
+            } catch (e) {}
+          } else if (d.appliesTo === 'CATEGORY' && d.targetCategoryId === product.categoryId) {
+            matches = true;
+          } else if (d.appliesTo === 'ALL') {
+            matches = true;
+          }
+          if (matches) {
+            appliedDiscount = d;
+            finalPrice =
+              d.discountType === 'PERCENTAGE'
+                ? Math.round(product.price * (1 - d.value / 100))
+                : Math.max(0, Math.round(product.price - d.value));
+            break;
+          }
+        }
+      }
+
+      return {
+        ...product,
+        images,
+        finalPrice,
+        hasDiscount: !!appliedDiscount,
+        discountDetails: appliedDiscount
+          ? {
+              title: appliedDiscount.title,
+              type: appliedDiscount.discountType,
+              value: appliedDiscount.value,
+            }
+          : null,
+      };
     });
 
     res.json({
       success: true,
       activeDiscounts,
-      data: products,
+      data: enriched,
     });
   } catch (error) {
     next(error);
@@ -139,6 +194,11 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
       }
     }
 
+    const currencySetting = await prisma.siteSetting.findUnique({
+      where: { key: 'currency_symbol' },
+    });
+    const currencySym = currencySetting?.value || 'Rs.';
+
     const discount = await prisma.discount.create({
       data: {
         title,
@@ -152,7 +212,9 @@ router.post('/', requireSellerAuth, async (req, res, next) => {
             : null,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
-        bannerText: bannerText || `✨ Special Offer: ${value}${discountType === 'PERCENTAGE' ? '%' : '$'} Off!`,
+        bannerText:
+          bannerText ||
+          `Special Offer: ${discountType === 'PERCENTAGE' ? `${value}%` : `${currencySym} ${value}`} Off!`,
         isActive: Boolean(isActive),
       },
     });
@@ -199,6 +261,86 @@ router.put('/:id', requireSellerAuth, async (req, res, next) => {
     });
 
     res.json({ success: true, data: updated });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/discounts/seller/item-discounts - Set or remove single-item discounts
+router.post('/seller/item-discounts', requireSellerAuth, async (req, res, next) => {
+  try {
+    const rawUpdates = Array.isArray(req.body?.updates)
+      ? req.body.updates
+      : req.body?.productId
+        ? [req.body]
+        : [];
+
+    if (rawUpdates.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Provide at least one item discount update.',
+      });
+    }
+
+    const currencySetting = await prisma.siteSetting.findUnique({
+      where: { key: 'currency_symbol' },
+    });
+    const currencySym = currencySetting?.value || 'Rs.';
+
+    const results = [];
+    for (const item of rawUpdates) {
+      const { productId, discountType = 'PERCENTAGE', value, endDate } = item;
+      if (!productId) continue;
+
+      const product = await prisma.product.findUnique({ where: { id: productId } });
+      if (!product) continue;
+
+      const targetJson = JSON.stringify([productId]);
+
+      // Remove previous single-item discounts for this exact product
+      await prisma.discount.deleteMany({
+        where: {
+          appliesTo: 'PRODUCT',
+          targetProductIds: targetJson,
+        },
+      });
+
+      const numericValue = parseFloat(value);
+      if (!Number.isFinite(numericValue) || numericValue <= 0 || product.priceUponRequest) {
+        results.push({ productId, removed: true });
+        continue;
+      }
+
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const end = endDate ? new Date(endDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      end.setHours(23, 59, 59, 999);
+
+      const safeType = discountType === 'FIXED' ? 'FIXED' : 'PERCENTAGE';
+      const label = safeType === 'PERCENTAGE' ? `${numericValue}%` : `${currencySym} ${numericValue}`;
+
+      const created = await prisma.discount.create({
+        data: {
+          title: `${product.name} Discount`,
+          discountType: safeType,
+          value: numericValue,
+          appliesTo: 'PRODUCT',
+          targetCategoryId: null,
+          targetProductIds: targetJson,
+          startDate: start,
+          endDate: end,
+          bannerText: `${label} off ${product.name}`,
+          isActive: true,
+        },
+      });
+      results.push({ productId, discount: created });
+    }
+
+    res.json({
+      success: true,
+      message: `Saved discount settings for ${results.length} item(s).`,
+      data: results,
+    });
   } catch (error) {
     next(error);
   }

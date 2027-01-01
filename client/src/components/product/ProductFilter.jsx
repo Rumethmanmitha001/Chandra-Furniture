@@ -18,7 +18,7 @@ export default function ProductFilter({
   onResetFilters,
 }) {
   const { settings } = useSettings();
-  const materialsList = ['All', 'Teak', 'Nadun', 'Burutha', 'Melamine', 'Steel', 'Leather', 'Velvet'];
+  const materialsList = ['All', 'Teak', 'Melamine', 'Steel', 'Leather', 'Velvet'];
   const stylesList = ['All', 'Modern', 'Classic', 'Minimalist', 'Rustic'];
   const roomSizesList = ['All', 'Small', 'Medium', 'Large'];
 

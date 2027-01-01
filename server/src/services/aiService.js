@@ -95,7 +95,7 @@ STRICT CONSTRAINTS (CRITICAL):
 1. You must ONLY recommend products from the provided LIVE CATALOG. Never invent or hallucinate items, dimensions, colors, or prices.
 2. NEVER recommend items with 0 stock.
 3. Always check the customer's budget (${curr}${budget || 150000}) against their current total (${curr}${currentTotal}). Alert them if adding an item exceeds budget or suggest smart alternatives.
-4. Explain WHY the suggested pieces complement each other (e.g., matching teak, nadun, or burutha undertones, balance of open airiness with fluted storage, or steel and melamine accents).
+4. Explain WHY the suggested pieces complement each other (e.g., matching teak undertones, balance of open airiness with fluted storage, or steel and melamine accents).
 5. Address room size compatibility (e.g., in a Small room, advise against oversized 3-door wardrobes and suggest hydraulic storage beds or floating nightstands).
 6. Keep your tone warm, sophisticated, welcoming, and professional.
 `;

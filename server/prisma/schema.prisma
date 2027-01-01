@@ -48,6 +48,7 @@ model Subcategory {
 
 model Product {
   id                 String            @id @default(uuid())
+  productCode        String?           @unique // Unique human-readable item ID (e.g., "CF-001")
   name               String
   slug               String            @unique
   description        String

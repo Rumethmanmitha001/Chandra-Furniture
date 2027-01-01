@@ -28,9 +28,9 @@ const REASONS = [
   },
   {
     icon: Award,
-    title: 'Teak, Nadun, Burutha, Steel & Melamine',
+    title: 'Teak, Steel & Melamine',
     description:
-      'Crafted across Sri Lankan hardwoods like Teak, Nadun and Burutha alongside precision-engineered steel frames, durable melamine finishes, and full-grain leather.',
+      'Crafted from seasoned Sri Lankan teak alongside precision-engineered steel frames, durable melamine finishes, and full-grain leather.',
   },
   {
     icon: Layers,
