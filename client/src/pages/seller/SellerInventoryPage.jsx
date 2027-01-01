@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Plus,
   Search,
   Edit2,
   Trash2,
@@ -90,13 +89,6 @@ export default function SellerInventoryPage() {
     } finally {
       setSavingStockId(null);
     }
-  };
-
-  // Open Modal for New Product
-  const handleOpenAdd = () => {
-    setEditingProduct(null);
-    setFormData(getInitialProductForm(categories[0]?.id || ''));
-    setModalOpen(true);
   };
 
   // Open Modal for Edit
@@ -193,13 +185,6 @@ export default function SellerInventoryPage() {
           </h1>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold uppercase tracking-wider shadow-md transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Creation</span>
-        </button>
       </div>
 
       {/* Filter and Search Bar */}

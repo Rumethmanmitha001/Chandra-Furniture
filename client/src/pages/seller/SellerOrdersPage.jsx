@@ -15,13 +15,34 @@ import { apiRequest } from '../../utils/api';
 import { useSettings } from '../../context/SettingsContext';
 import { formatCurrency } from '../../utils/formatters';
 
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&q=80';
+
+function getProductThumb(images) {
+  if (Array.isArray(images) && images.length > 0) return images[0];
+  if (typeof images === 'string') {
+    try {
+      const parsed = JSON.parse(images);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+    } catch {
+      if (images.startsWith('http') || images.startsWith('/')) return images;
+    }
+  }
+  return FALLBACK_IMAGE;
+}
+
 export default function SellerOrdersPage() {
   const { settings } = useSettings();
   const [orders, setOrders] = useState([]);
   const [inventory, setInventory] = useState([]);
+  const [todaySummary, setTodaySummary] = useState({});
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [paymentOrder, setPaymentOrder] = useState(null);
+  const [paymentReceived, setPaymentReceived] = useState('');
+  const [paymentError, setPaymentError] = useState(null);
+  const [paymentSaving, setPaymentSaving] = useState(false);
 
   // Record Sale Form State
   const [customerName, setCustomerName] = useState('');
@@ -37,12 +58,16 @@ export default function SellerOrdersPage() {
   const fetchOrdersAndStock = async () => {
     setLoading(true);
     try {
-      const [ordRes, invRes] = await Promise.all([
+      const [ordRes, invRes, dashboardRes] = await Promise.all([
         apiRequest('/orders'),
         apiRequest('/products/seller/inventory'),
+        apiRequest('/seller/dashboard'),
       ]);
       if (ordRes.success) setOrders(ordRes.data);
       if (invRes.success) setInventory(invRes.data);
+      if (dashboardRes.success) {
+        setTodaySummary(dashboardRes.data.summaryCards || {});
+      }
     } catch (e) {
       console.warn('Orders fetch error', e);
     } finally {
@@ -131,6 +156,31 @@ export default function SellerOrdersPage() {
     }
   };
 
+  const handleUpdatePayment = async (e) => {
+    e.preventDefault();
+    const received = Number(paymentReceived);
+    if (!Number.isFinite(received) || received <= 0 || received > paymentOrder.amountPending) {
+      setPaymentError('Enter an amount greater than zero and no more than the pending balance.');
+      return;
+    }
+
+    setPaymentSaving(true);
+    setPaymentError(null);
+    try {
+      await apiRequest(`/orders/${paymentOrder.id}/payment`, {
+        method: 'PATCH',
+        body: JSON.stringify({ amountPaid: paymentOrder.amountPaid + received }),
+      });
+      setPaymentOrder(null);
+      setPaymentReceived('');
+      await fetchOrdersAndStock();
+    } catch (err) {
+      setPaymentError(err.message || 'Failed to update payment.');
+    } finally {
+      setPaymentSaving(false);
+    }
+  };
+
   // Filter orders by search
   const filteredOrders = orders.filter(
     (o) =>
@@ -148,7 +198,7 @@ export default function SellerOrdersPage() {
             Showroom POS & In-Person Transactions
           </span>
           <h1 className="font-serif text-3xl font-bold text-charcoal-950 mt-0.5">
-            Sales & Orders Register
+            Sales & Orders 
           </h1>
         </div>
 
@@ -178,6 +228,32 @@ export default function SellerOrdersPage() {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-5 rounded-2xl bg-white border border-wood-200 shadow-soft">
+          <span className="text-xs text-charcoal-500 font-medium">Today’s Sales</span>
+          <div className="font-serif text-2xl font-bold text-charcoal-950 mt-1">
+            {formatCurrency(todaySummary.todaySales || 0, settings.currency_symbol)}
+          </div>
+          <span className="text-[11px] text-charcoal-500">
+            {todaySummary.todayOrdersCount || 0} transaction(s)
+          </span>
+        </div>
+        <div className="p-5 rounded-2xl bg-white border border-wood-200 shadow-soft">
+          <span className="text-xs text-charcoal-500 font-medium">Today’s Gross Profit</span>
+          <div className="font-serif text-2xl font-bold text-emerald-700 mt-1">
+            {formatCurrency(todaySummary.todayProfit || 0, settings.currency_symbol)}
+          </div>
+          <span className="text-[11px] text-charcoal-500">Sales less recorded product costs</span>
+        </div>
+        <div className="p-5 rounded-2xl bg-white border border-wood-200 shadow-soft">
+          <span className="text-xs text-charcoal-500 font-medium">Items Sold Today</span>
+          <div className="font-serif text-2xl font-bold text-wood-800 mt-1">
+            {todaySummary.todayItemsSold || 0}
+          </div>
+          <span className="text-[11px] text-charcoal-500">Inventory is reduced when a sale is recorded</span>
+        </div>
+      </div>
+
       {/* Orders Register Table */}
       <div className="rounded-3xl bg-white border border-wood-200 shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
@@ -190,7 +266,7 @@ export default function SellerOrdersPage() {
                 <th className="py-4 px-4">Pieces Acquired</th>
                 <th className="py-4 px-4">Payment Method</th>
                 <th className="py-4 px-4">Total Amount</th>
-                <th className="py-4 px-6 text-right">Status</th>
+                <th className="py-4 px-6 text-right">Status & Payment</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-wood-100">
@@ -255,9 +331,23 @@ export default function SellerOrdersPage() {
                         <CheckCircle className="w-3 h-3" /> Paid & Completed
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800">
-                        <AlertCircle className="w-3 h-3" /> Pending Payment
-                      </span>
+                      <div className="flex flex-col items-end gap-2">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800">
+                          <AlertCircle className="w-3 h-3" /> Pending Payment
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPaymentOrder(o);
+                            setPaymentReceived(String(o.amountPending));
+                            setPaymentError(null);
+                          }}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-wood-700 hover:text-wood-900"
+                        >
+                          <DollarSign className="w-3 h-3" />
+                          Record Payment
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -266,6 +356,78 @@ export default function SellerOrdersPage() {
           </table>
         </div>
       </div>
+
+      {paymentOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-charcoal-950/70 backdrop-blur-sm"
+            onClick={() => !paymentSaving && setPaymentOrder(null)}
+          />
+          <div className="relative w-full max-w-md bg-cream-50 rounded-3xl p-8 shadow-2xl border border-wood-200 z-10">
+            <button
+              type="button"
+              onClick={() => setPaymentOrder(null)}
+              disabled={paymentSaving}
+              className="absolute top-5 right-5 p-2 rounded-full text-charcoal-700 hover:bg-wood-100 disabled:opacity-50"
+              aria-label="Close payment form"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="font-serif text-2xl font-bold text-charcoal-950 mb-1">
+              Record Customer Payment
+            </h3>
+            <p className="text-xs text-charcoal-600 mb-6">
+              {paymentOrder.orderNumber} • {paymentOrder.customerName}
+            </p>
+            <div className="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+              <span className="text-charcoal-600">Balance due</span>
+              <strong className="block mt-1 text-charcoal-950">
+                {formatCurrency(paymentOrder.amountPending, settings.currency_symbol)}
+              </strong>
+            </div>
+            {paymentError && (
+              <div className="mb-4 p-3 rounded-xl bg-red-100 text-red-800 text-xs font-medium">
+                {paymentError}
+              </div>
+            )}
+            <form onSubmit={handleUpdatePayment} className="space-y-5">
+              <div>
+                <label className="text-xs font-semibold text-charcoal-800 uppercase tracking-wider block mb-1">
+                  Payment Received ({settings.currency_symbol || 'Rs.'})
+                </label>
+                <input
+                  type="number"
+                  min="0.01"
+                  max={paymentOrder.amountPending}
+                  step="0.01"
+                  required
+                  autoFocus
+                  value={paymentReceived}
+                  onChange={(e) => setPaymentReceived(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-sm font-bold focus:ring-1 focus:ring-wood-500"
+                />
+              </div>
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPaymentOrder(null)}
+                  disabled={paymentSaving}
+                  className="px-4 py-2.5 rounded-xl border border-wood-200 text-xs font-semibold text-charcoal-700 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={paymentSaving}
+                  className="px-5 py-2.5 rounded-xl bg-wood-700 hover:bg-wood-800 text-white text-xs font-semibold disabled:opacity-50"
+                >
+                  {paymentSaving ? 'Saving...' : 'Save Payment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* RECORD SALE MODAL (POS) */}
       {modalOpen && (
@@ -389,8 +551,18 @@ export default function SellerOrdersPage() {
                           const unitPrice = item.unitPrice || prod?.price || 0;
                           return (
                             <tr key={item.productId}>
-                              <td className="p-3 font-semibold text-charcoal-900">
-                                {prod?.name}
+                              <td className="p-3">
+                                <div className="flex items-center gap-3 min-w-48">
+                                  <img
+                                    src={getProductThumb(prod?.images)}
+                                    alt={prod?.name || 'Product'}
+                                    loading="lazy"
+                                    className="w-11 h-11 rounded-lg object-cover bg-cream-100 border border-wood-200 shrink-0"
+                                  />
+                                  <span className="font-semibold text-charcoal-900">
+                                    {prod?.name}
+                                  </span>
+                                </div>
                               </td>
                               <td className="p-3 font-mono">{formatCurrency(unitPrice, settings.currency_symbol)}</td>
                               <td className="p-3">
@@ -444,8 +616,8 @@ export default function SellerOrdersPage() {
                     onChange={(e) => setOrderType(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-medium"
                   >
-                    <option value="SHOWROOM">In-Person Showroom Walk-in</option>
-                    <option value="ONLINE_ENQUIRY">Online / WhatsApp Consultation</option>
+                    <option value="SHOWROOM">Showroom</option>
+                    <option value="ONLINE_ENQUIRY">Online</option>
                   </select>
                 </div>
 
@@ -458,10 +630,9 @@ export default function SellerOrdersPage() {
                     onChange={(e) => setPaymentMethod(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white border border-wood-200 text-xs font-medium"
                   >
+                    <option value="CASH">Cash</option>
                     <option value="CARD">Credit / Debit Card (Visa/Master)</option>
-                    <option value="CASH">Cash at Register</option>
-                    <option value="BANK_TRANSFER">Bank Wire Transfer</option>
-                    <option value="UPI_ONLINE">Online UPI / Payment Gateway</option>
+                    <option value="BANK_TRANSFER">Bank Transfer</option>
                   </select>
                 </div>
 

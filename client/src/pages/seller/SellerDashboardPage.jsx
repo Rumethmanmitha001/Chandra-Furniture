@@ -100,7 +100,7 @@ export default function SellerDashboardPage() {
       </div>
 
       {/* 1. Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {/* Today's Sales */}
         <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft flex flex-col justify-between">
           <div>
@@ -113,7 +113,23 @@ export default function SellerDashboardPage() {
             </div>
           </div>
           <span className="text-[11px] text-charcoal-500 mt-4 block">
-            {cards.todayOrdersCount || 0} transaction(s) recorded today
+            {cards.todayOrdersCount || 0} transaction(s) • {cards.todayItemsSold || 0} item(s) sold
+          </span>
+        </div>
+
+        {/* Today's Gross Profit */}
+        <div className="p-6 rounded-2xl bg-white border border-wood-200 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-charcoal-500 text-xs font-medium mb-2">
+              <span>Today’s Gross Profit</span>
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+            </div>
+            <div className="font-serif text-3xl font-bold text-emerald-700">
+              {formatCurrency(cards.todayProfit || 0, settings.currency_symbol)}
+            </div>
+          </div>
+          <span className="text-[11px] text-charcoal-500 mt-4 block">
+            Today’s revenue less product cost
           </span>
         </div>
 

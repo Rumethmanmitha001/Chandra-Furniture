@@ -218,7 +218,21 @@ router.patch('/:id/payment', requireSellerAuth, async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Order not found' });
     }
 
-    const newAmountPaid = parseFloat(amountPaid);
+    const newAmountPaid = Number(amountPaid);
+    if (
+      amountPaid === undefined ||
+      amountPaid === null ||
+      amountPaid === '' ||
+      !Number.isFinite(newAmountPaid) ||
+      newAmountPaid < 0 ||
+      newAmountPaid > order.totalAmount
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: `Amount paid must be between 0 and ${order.totalAmount}.`,
+      });
+    }
+
     const newPending = Math.max(0, order.totalAmount - newAmountPaid);
     const status = newPending === 0 ? 'COMPLETED' : 'PENDING';
 

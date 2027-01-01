@@ -31,6 +31,7 @@ router.get('/', requireSellerAuth, async (req, res, next) => {
       // Today's orders
       prisma.order.findMany({
         where: { createdAt: { gte: todayStart } },
+        include: { items: { select: { quantity: true } } },
       }),
       // Month's orders
       prisma.order.findMany({
@@ -82,6 +83,11 @@ router.get('/', requireSellerAuth, async (req, res, next) => {
 
     // Calculate Today's sales
     const todaySales = todayOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+    const todayProfit = todayOrders.reduce((sum, o) => sum + o.totalAmount - o.costAmount, 0);
+    const todayItemsSold = todayOrders.reduce(
+      (sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
+      0
+    );
 
     // Calculate Month's revenue and gross profit
     const monthlyRevenue = monthOrders.reduce((sum, o) => sum + o.totalAmount, 0);
@@ -120,6 +126,8 @@ router.get('/', requireSellerAuth, async (req, res, next) => {
       data: {
         summaryCards: {
           todaySales,
+          todayProfit,
+          todayItemsSold,
           todayOrdersCount: todayOrders.length,
           monthlyRevenue,
           monthlyProfit,
